@@ -27,6 +27,53 @@ The default implementation of isar-cip-core is `recipes-devtools/swupdate-signer
 To validate a signed *.swu the image needs to contain the public part of the certificate which
 is stored in the recipe `recipes-devtools/swupdate-certificates/swupdate-certificates_0.2.bb`
 
+### Out-of-tree signing
+
+Sometimes an update cannot be signed during the build, for example because
+access to the signing infrastructure is restricted, or because signing requires
+a second factor that cannot easily be integrated into the build environment.
+In that case, build the `.swu` image as usual and sign it afterwards with
+`scripts/sign-swu.sh`.
+
+This should remain the exception; prefer signing during the build where
+possible (see [Replace signing scripts](#replace-signing-scripts)). The script
+is also handy for trying out different signers, keys or signature modifications
+without changing the build environment.
+
+#### Usage
+
+```
+scripts/sign-swu.sh [OPTIONS] SWU_FILE [-- SIGNER_SCRIPT [SIGNER_ARGS...]]
+```
+
+The script
+
+1. extracts `SWU_FILE` into a temporary directory,
+2. calls the signer to create a new `sw-description.sig` for `sw-description`
+   (an existing signature is replaced), and
+3. repacks the image to `<name>.signed.swu` next to `SWU_FILE`, or to the file
+   given with `-o`/`--output`. The original image is not modified.
+
+Everything after `--` is the signer command line. If it is omitted,
+`recipes-devtools/swupdate-signer/files/sign-swu-cms` is used with the Debian
+snake-oil key and certificate from this repository. This is suitable for
+testing only.
+
+`SIGNER_SCRIPT` is any script that can be invoked like:
+
+```
+SIGNER_SCRIPT [SIGNER_ARGS...] SIGNEE SIGNED
+```
+
+where `SIGNEE` and `SIGNED` are provided by `sign-swu.sh` automatically.
+
+#### Example
+```
+scripts/sign-swu.sh -o signed-update.swu <image>.swu -- \
+    recipes-devtools/swupdate-signer/files/sign-swu-cms -k project.key -c project-ca.pem
+```
+
+
 ## Signing an EFI binary
 
 EFI binaries are signed with the script `/usr/bin/sign_secure_image.sh`.
