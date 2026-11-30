@@ -93,6 +93,6 @@ if /usr/sbin/get-factory-reset.sh --delete | grep -q "factory-reset"; then
         esac
         log_end_msg "Reset device: $target_device"
     done
+    stop_watchdog
     log_end_msg "Factory Reset"
 fi
-stop_watchdog
