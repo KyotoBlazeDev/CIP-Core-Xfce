@@ -2,7 +2,7 @@
 # SPDX-License-Identifier: MIT
 #
           - "apt-get update"
-          - "apt install --yes guestfish sbsigntool"
+          - "DEBIAN_FRONTEND=noninteractive apt-get install -y guestfish sbsigntool"
           - "guestfish add cip-core-image-security-cip-core-#distribution#-#architecture#.wic : run : mount /dev/sda1 / : copy-out /EFI/BOOT/bootx64.efi ."
           - "sbverify --list bootx64.efi"
           - "sbattach --remove bootx64.efi"
