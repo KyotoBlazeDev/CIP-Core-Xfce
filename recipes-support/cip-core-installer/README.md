@@ -67,6 +67,43 @@ For the Yoga example, Preflight should protect the booted USB and flag the
 internal SSD with existing EFI and Arch partitions even if it has 100 GiB
 unallocated. Preflight itself is read-only.
 
+## Install alongside Windows on one SSD
+
+The repository's `scripts/install-xfce-partition.sh` installs from an existing,
+trusted, uncompressed stock Trixie Xfce WIC. Use an x86-64 Debian live or rescue
+environment booted in UEFI mode with Secure Boot disabled. On Debian, the
+script uses `grub-efi-amd64-bin`, `efibootmgr`, `util-linux`, `fdisk`,
+`e2fsprogs`, `mount`, `udev`, and GNU core utilities.
+
+1. Back up Windows and save the BitLocker or Device Encryption recovery key
+   before changing firmware settings. Shrink the Windows volume from Windows
+   Disk Management and shut down Windows fully.
+2. In the live environment, use a partition editor to create a blank GPT
+   **Linux filesystem** partition in the unallocated space on the Windows
+   disk. Leave it unformatted. It must be at least 256 MiB larger than the
+   source WIC's root partition.
+3. Identify the new Linux partition and the existing Windows EFI System
+   Partition with `lsblk -o NAME,SIZE,FSTYPE,PARTTYPE,PARTUUID,MOUNTPOINTS`.
+   Both must be unmounted. Keep the WIC accessible on another drive.
+4. Run the command below with your actual paths. Check the preview and type
+   the Linux partition's PARTUUID to authorize formatting it.
+
+```sh
+sudo bash scripts/install-xfce-partition.sh IMAGE.wic LINUX_PARTITION WINDOWS_ESP
+```
+
+The installer creates a new ext4 filesystem, copies the CIP-Core root, and
+adds `EFI/CIP-Core-Xfce/grubx64.efi` to the existing Windows EFI partition.
+It registers **CIP-Core Xfce** in firmware. The firmware may put it first in
+the boot order. Use the one-time boot menu (F12 on ThinkPad) to select
+**Windows Boot Manager** or **CIP-Core Xfce**.
+
+If a write fails after formatting starts, inspect the Linux partition and
+`EFI/CIP-Core-Xfce` before retrying. A retry requires a blank Linux partition
+and an unused CIP-Core EFI directory. If just the firmware registration fails,
+the installed EFI file can be selected from the firmware's boot-from-file menu
+where available. Windows boot files are under `EFI/Microsoft`.
+
 ## NVMe over Fabrics
 
 Bookworm's nvme-cli package enables nvmf-autoconnect.service at installation.

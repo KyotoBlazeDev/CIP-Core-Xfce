@@ -47,6 +47,7 @@ The WIC manifest lists the kernel package version
 Boot in UEFI mode. Complete first-user setup at the console, then sign in
 to Xfce. See the [Preflight and installer guide](recipes-support/cip-core-installer/README.md)
 for enrollment and storage checks.
+For a shared Windows SSD, see [Install alongside Windows on one SSD](recipes-support/cip-core-installer/README.md#install-alongside-windows-on-one-ssd).
 
 The ThinkPad L15 Gen 2 AMD passed AMDGPU and Wi-Fi checks on the 6.1 build.
 The Yoga Slim 7 Carbon passed touchpad and Iris Xe checks on the 6.12 test
