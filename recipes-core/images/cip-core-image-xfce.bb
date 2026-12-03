@@ -61,6 +61,7 @@ IMAGE_PREINSTALL += " \
     ca-certificates \
     lm-sensors \
     smartmontools \
+    iotop-c \
     pciutils \
     usbutils \
     eject \
