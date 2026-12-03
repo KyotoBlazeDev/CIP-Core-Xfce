@@ -19,3 +19,7 @@ if [ ! -L /root ]; then
 	mv /root /home/
 	ln -s home/root /root
 fi
+
+# Secure the relocated home before it is copied to writable A/B storage.
+chown root:root /home/root
+chmod 0700 /home/root

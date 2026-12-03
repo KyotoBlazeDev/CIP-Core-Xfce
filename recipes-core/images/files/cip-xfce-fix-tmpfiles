@@ -1,0 +1,36 @@
+#!/bin/sh
+# SPDX-License-Identifier: MIT
+set -eu
+umask 022
+
+rootfs=${1:?root filesystem is required}
+vendor=$rootfs/usr/lib/tmpfiles.d
+# Debian configurations without merged /usr can install these files in /lib.
+[ -d "$vendor" ] || vendor=$rootfs/lib/tmpfiles.d
+overrides=$rootfs/etc/tmpfiles.d
+
+# The Trixie change-root-homedir package already ships a provision override.
+# Adapt the vendor file on other releases that ship the root provisioning rules.
+if [ -L "$rootfs/root" ] && [ ! -e "$overrides/provision.conf" ] &&
+    [ ! -L "$overrides/provision.conf" ] && [ -f "$vendor/provision.conf" ] &&
+    grep -Eq '^[[:space:]]*[^#[:space:]]+[[:space:]]+/root([/[:space:]]|$)' "$vendor/provision.conf"; then
+    install -d -m 0755 "$overrides"
+    awk '
+        $1 !~ /^#/ && $2 == "/root" {
+            print "d- /home/root 0700 root root -"
+            next
+        }
+        $1 !~ /^#/ && $2 ~ /^\/root\// { sub(/[[:space:]]\/root\//, " /home/root/") }
+        { print }
+    ' "$vendor/provision.conf" > "$overrides/provision.conf"
+fi
+
+# Keep Debian's sticky directory and preserve every other legacy rule.
+if [ -f "$vendor/debian.conf" ] && [ -f "$vendor/legacy.conf" ] &&
+    [ ! -e "$overrides/legacy.conf" ] && [ ! -L "$overrides/legacy.conf" ] &&
+    grep -Eq '^[[:space:]]*d[[:space:]]+/run/lock[[:space:]]+1777[[:space:]]' "$vendor/debian.conf" &&
+    grep -Eq '^[[:space:]]*d[[:space:]]+/run/lock[[:space:]]+0755[[:space:]]' "$vendor/legacy.conf"; then
+    install -d -m 0755 "$overrides"
+    awk '!($1 == "d" && $2 == "/run/lock" && $3 == "0755")' \
+        "$vendor/legacy.conf" > "$overrides/legacy.conf"
+fi

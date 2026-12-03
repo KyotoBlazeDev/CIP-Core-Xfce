@@ -135,6 +135,13 @@ IMAGE_PREINSTALL += "${@bb.utils.contains('CIP_XFCE_OFFLINE_INSTALLER', '1', 'bm
 IMAGE_FULLNAME:append = "${@bb.utils.contains('CIP_XFCE_OFFLINE_INSTALLER', '1', '-offline-installer', '', d)}"
 ROOTFS_PACKAGE_SUFFIX = "${IMAGE_FULLNAME}"
 
+# Derive overrides from the systemd package installed in this rootfs.
+ROOTFS_POSTPROCESS_COMMAND:append = " cip_xfce_fix_tmpfiles"
+do_rootfs_install[file-checksums] += "${LAYERDIR_cip-core}/recipes-core/images/files/cip-xfce-fix-tmpfiles:True"
+cip_xfce_fix_tmpfiles() {
+    run_privileged sh "${LAYERDIR_cip-core}/recipes-core/images/files/cip-xfce-fix-tmpfiles" "${ROOTFSDIR}"
+}
+
 # Debian's postinst initializes the LightDM home but not its shared data directory.
 ROOTFS_POSTPROCESS_COMMAND:append = " cip_xfce_initialize_lightdm_data"
 cip_xfce_initialize_lightdm_data() {
