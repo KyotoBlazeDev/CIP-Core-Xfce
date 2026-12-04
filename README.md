@@ -175,7 +175,7 @@ Please see [CONTRIBUTING.md](CONTRIBUTING.md) for the contribution process.
 Thanks to all contributors and maintainers of isar-cip-core! Downstream contributions are welcome and greatly appreciated! For upstream, please report any bugs or merges through the official Civil Infrastructure Platform (CIP) mailing list and GitLab Work (Issues).
 
 ### Side Notes
-All source code is licensed under the GPL and LGPL license, which allows us to use it. The goal is to power embedded industrial PCs and portable industrial PCs. Check the COPYING file for more details at the backup-xfce-recipes.
+The upstream layer is provided under the MIT license; check [COPYING](COPYING) for more information.
 
 ### License
 
