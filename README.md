@@ -59,6 +59,9 @@ For changes and bug reports, see [Contributing](CONTRIBUTING.md). The
 [upstream Isar CIP-Core project](https://gitlab.com/cip-project/cip-core/isar-cip-core)
 maintains the generic image layer.
 
+## Security
+For upstream security, see [Security reporting](SECURITY.md) for more details. Also, if you suspect a security issue in the core of CIP-Core upstream, please report it to security@cip-project.org
+
 ## CIP Core Generic Profile demonstration and test images
 
 This generates bootable images for virtual and physical targets using the
@@ -169,14 +172,14 @@ Please see [CONTRIBUTING.md](CONTRIBUTING.md) for the contribution process.
   recipes, hardware profiles, installer integration, and build documentation in
   this repository.
 
-Thanks to all contributors and maintainers of isar-cip-core! Contributions to downstream are welcome and greatly appreciated! For upstream, please report any bugs or merges through the official Civil Infrastructure Platform (CIP) mailing list and GitLab Work (Issues).
+Thanks to all contributors and maintainers of isar-cip-core! Downstream contributions are welcome and greatly appreciated! For upstream, please report any bugs or merges through the official Civil Infrastructure Platform (CIP) mailing list and GitLab Work (Issues).
 
 ### Side Notes
-All source code is licensed under the MIT license, which allows our work to progress. The goal is to power embedded industrial PCs and portable industrial PCs. Check the COPYING file for more details at the backup-xfce-recipes.
+All source code is licensed under the GPL and LGPL license, which allows us to use it. The goal is to power embedded industrial PCs and portable industrial PCs. Check the COPYING file for more details at the backup-xfce-recipes.
 
 ### License
 
 Unless otherwise stated in the respective file, files in this layer are
-provided under the MIT license; see COPYING file. Patches (files ending with
+provided under the MIT license; see the COPYING file. Patches (files ending with
 .patch) are licensed according to their target project and file, typically
 GPLv2.
