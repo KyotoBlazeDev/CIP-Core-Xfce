@@ -59,6 +59,8 @@ IMAGE_PREINSTALL += " \
     apparmor \
     apparmor-utils \
     ca-certificates \
+    fwupd \
+    fwupd-amd64-signed \
     lm-sensors \
     smartmontools \
     iotop-c \
