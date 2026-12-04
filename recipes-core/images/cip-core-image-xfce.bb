@@ -82,6 +82,9 @@ USER_cipuser[groups] = "audio video"
 USER_cipuser[password] = "!"
 USER_cipuser[flags] = "create-home"
 
+# Install early CPU microcode for both x86 CPU vendors.
+IMAGE_PREINSTALL:append:x86-uefi = " amd64-microcode intel-microcode"
+
 # CIP-Core wireless and hardware support
 IMAGE_PREINSTALL += " firmware-iwlwifi firmware-realtek firmware-atheros firmware-amd-graphics wireless-regdb wpasupplicant bluez rfkill nvme-cli iw "
 
