@@ -927,6 +927,51 @@ test:qemu-arm-IEC-forky:
     test_function: IEC
     iec_test_timeout: 40
 
+# Build the package inventory without producing a disk image.
+.xfce-security:
+  tags:
+    - large-rootless
+  rules:
+    - if: '$CI_PIPELINE_SOURCE == "merge_request_event"'
+    - if: '$CI_PIPELINE_SOURCE == "schedule"'
+
+build:xfce-security:
+  extends: .xfce-security
+  stage: build
+  parallel:
+    matrix:
+      - XFCE_SUITE: [bookworm, trixie]
+  script:
+    - kas shell "kas-cip.yml:kas/board/x86-uefi.yml:kas-xfce.yml:kas/opt/${XFCE_SUITE}.yml" -c 'bitbake -c rootfs_install cip-core-image-xfce'
+    - mkdir -p "xfce-inventory/${XFCE_SUITE}"
+    - |
+      prefix="build/tmp/deploy/images/x86-uefi/cip-core-image-xfce-cip-core-${XFCE_SUITE}-x86-uefi"
+      cp "${prefix}.dpkg_status" "xfce-inventory/${XFCE_SUITE}/dpkg_status"
+      cp "${prefix}.manifest" "xfce-inventory/${XFCE_SUITE}/manifest"
+  artifacts:
+    paths:
+      - "xfce-inventory/${XFCE_SUITE}/"
+
+cve-checks:xfce:
+  extends: .xfce-security
+  stage: cve-check
+  image: registry.gitlab.com/cip-project/cip-core/debian-cve-checker:build-latest
+  needs:
+    - job: build:xfce-security
+      artifacts: true
+  allow_failure: true
+  script:
+    - |
+      result=0
+      for suite in bookworm trixie; do
+        scripts/check-xfce-security.sh "$suite" "xfce-inventory/$suite" "xfce-security-reports/$suite" || result=1
+      done
+      exit "$result"
+  artifacts:
+    when: always
+    paths:
+      - xfce-security-reports/
+
 cve-checks:
   stage: cve-check
   needs: []
