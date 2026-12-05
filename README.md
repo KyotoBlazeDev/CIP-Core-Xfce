@@ -14,6 +14,10 @@ desktop graphics and Wi-Fi profiles, first-boot enrollment, and recovery tools.
 Use a Linux build environment with Git and Docker or Podman. The example
 selects Linux 6.12.111-cip32 and the broad GPU and Wi-Fi profiles.
 
+> **Security warning:** Membership in the `docker` group effectively grants
+> root-level privileges on the build host. Only grant it to trusted development
+> users.
+
 ```sh
 git clone https://github.com/KyotoBlazeDev/CIP-Core-Xfce.git
 cd CIP-Core-Xfce

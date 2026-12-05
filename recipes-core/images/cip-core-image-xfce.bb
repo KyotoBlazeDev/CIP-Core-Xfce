@@ -37,6 +37,7 @@ IMAGE_PREINSTALL += " \
     systemd-timesyncd \
     lightdm-gtk-greeter \
     xorg \
+    xdg-user-dirs \
     dbus-x11 \
     dbus-user-session \
     network-manager \
