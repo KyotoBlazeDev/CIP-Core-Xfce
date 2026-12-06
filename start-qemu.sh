@@ -129,6 +129,10 @@ case "${arch}" in
 		fi
 		KERNEL_CMDLINE=" \
 			root=/dev/sda rw"
+		if [ "$TARGET_IMAGE" = "cip-core-image-xfce" ] && [ -n "$DISPLAY" ]; then
+			# Set up a true-color framebuffer for Xorg's fbdev driver.
+			KERNEL_CMDLINE="$KERNEL_CMDLINE vga=0x317"
+		fi
 		;;
 	arm64|aarch64)
 		QEMU_ARCH=arm64
