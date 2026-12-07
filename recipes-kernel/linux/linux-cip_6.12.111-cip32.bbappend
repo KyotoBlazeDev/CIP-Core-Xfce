@@ -26,3 +26,6 @@ PR:append = "${@bb.utils.contains('CIP_XFCE_BROAD_WIFI', '1', '+wifi1', '', d)}"
 
 SRC_URI:append = " file://xfce-btf.cfg"
 PR:append = "+btf1"
+
+SRC_URI:append = " file://xfce-zram.cfg"
+PR:append = "+zram1"
