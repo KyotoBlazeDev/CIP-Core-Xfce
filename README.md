@@ -33,6 +33,38 @@ The build writes its artifacts to `build/tmp/deploy/images/x86-uefi/`.
 | `.wic.spdx.json` | SPDX software bill of materials for the matching WIC |
 | `.wic.manifest` | Package and version list for the matching WIC |
 
+### Build and run the VirtualBox preset
+
+```sh
+./kas-container --isar-privileged build \
+  kas-cip.yml:kas/board/x86-uefi.yml:kas-xfce-cip32.yml:kas-xfce-virtualbox.yml
+```
+
+Use the WIC with `virtualbox` in its name to create a VirtualBox disk image.
+In the VM settings, enable EFI, select **VMSVGA** for graphics, and set
+**Pointing Device** to **USB Tablet** for absolute mouse positioning.
+
+```sh
+VBoxManage convertfromraw /path/to/image-virtualbox.wic cip-core-xfce.vdi --format VDI
+```
+
+For automatic display resizing, complete first-user setup and enable Debian
+Fast Track in the guest. The preset includes the archive keyring and the CIP
+kernel's VirtualBox guest driver. Follow the repository setup for your release
+in the [Trixie Fast Track instructions](https://fasttrack.debian.net/) or the
+[Bookworm Fast Track instructions](https://fasttrack.debian.net/bookworm.html).
+Install the guest utilities from that repository and reboot.
+
+```sh
+sudo apt update
+sudo apt install virtualbox-guest-x11
+sudo reboot
+```
+
+Sign in to Xfce, enable **View → Auto-resize Guest Display** in VirtualBox,
+and resize the VM window. The desktop resolution should follow the window, and
+the pointer should move across its boundary without pressing the Host key.
+
 ## Build validation
 
 On November 23, 2026, all 127 BitBake tasks passed from GitHub source

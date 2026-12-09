@@ -2,6 +2,8 @@
 header:
   version: 14
 
+target: cip-core-image-xfce
+
 local_conf_header:
   xfce_virtualbox: |
     CIP_XFCE_VIRTUALBOX = "1"

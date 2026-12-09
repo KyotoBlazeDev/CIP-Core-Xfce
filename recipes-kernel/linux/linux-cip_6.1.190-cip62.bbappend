@@ -6,6 +6,7 @@ SRC_URI:append = "${@bb.utils.contains('CIP_XFCE_I2C_TOUCHPAD', '1', ' file://xf
 
 CIP_XFCE_VIRTUALBOX ?= "0"
 SRC_URI:append = "${@bb.utils.contains('CIP_XFCE_VIRTUALBOX', '1', ' file://xfce-virtualbox.cfg', '', d)}"
+PR:append = "${@bb.utils.contains('CIP_XFCE_VIRTUALBOX', '1', '+vbox1', '', d)}"
 
 CIP_XFCE_INTEL_AUDIO ?= "0"
 SRC_URI:append = "${@bb.utils.contains('CIP_XFCE_INTEL_AUDIO', '1', ' file://xfce-intel-audio.cfg', '', d)}"

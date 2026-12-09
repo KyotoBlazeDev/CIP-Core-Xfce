@@ -135,6 +135,7 @@ cip_xfce_seed_first_user() {
 }
 
 CIP_XFCE_VIRTUALBOX ?= "0"
+IMAGE_PREINSTALL += "${@'fasttrack-archive-keyring' if d.getVar('CIP_XFCE_VIRTUALBOX') == '1' and d.getVar('BASE_DISTRO_CODENAME') in ('bookworm', 'trixie') else ''}"
 IMAGE_FULLNAME:append = "${@bb.utils.contains('CIP_XFCE_VIRTUALBOX', '1', '-virtualbox', '', d)}"
 CIP_XFCE_OFFLINE_INSTALLER ?= "0"
 IMAGE_PREINSTALL += "${@bb.utils.contains('CIP_XFCE_OFFLINE_INSTALLER', '1', 'bmap-tools', '', d)}"
