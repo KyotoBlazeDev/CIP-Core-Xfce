@@ -1,0 +1,11 @@
+# SPDX-License-Identifier: MIT
+header:
+  version: 14
+
+local_conf_header:
+  xfce_language: |
+    # Replace id_ID with the preferred locale from Debian's /etc/locale.gen.
+    # Keep English available alongside the preferred language.
+    LOCALE_GEN:pn-cip-core-image-xfce = "en_US.UTF-8 UTF-8\nen_US ISO-8859-1\nid_ID.UTF-8 UTF-8"
+    LOCALE_DEFAULT:pn-cip-core-image-xfce = "id_ID.UTF-8"
+    IMAGE_FULLNAME:append:pn-cip-core-image-xfce = "-${LOCALE_DEFAULT}"

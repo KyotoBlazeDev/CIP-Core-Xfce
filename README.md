@@ -33,6 +33,77 @@ The build writes its artifacts to `build/tmp/deploy/images/x86-uefi/`.
 | `.wic.spdx.json` | SPDX software bill of materials for the matching WIC |
 | `.wic.manifest` | Package and version list for the matching WIC |
 
+### Build with a preferred desktop language
+
+Isar keeps translation files for the locales listed in `LOCALE_GEN`. Generating
+a locale after installation leaves the translation files that Isar filtered out
+absent. Include the language at build time so Xfce and other Debian packages
+can install their available translations.
+
+Append `:kas-xfce-language.yml` to your Xfce build configuration. The overlay
+uses Indonesian as an example and keeps English available.
+The image filename includes the default locale, such as `id_ID.UTF-8`.
+
+```sh
+./kas-container --isar-privileged build \
+  kas-cip.yml:kas/board/x86-uefi.yml:kas-xfce-broad-gpu.yml:kas-xfce-broad-wifi.yml:kas-xfce-cip32.yml:kas-xfce-language.yml
+```
+
+To choose a different language, use its UTF-8 entry from Debian's
+`/etc/locale.gen` in `LOCALE_GEN` and set `LOCALE_DEFAULT` to that locale name.
+For example, use `ja_JP.UTF-8 UTF-8` and `ja_JP.UTF-8` for Japanese. Keep
+additional entries separated by literal `\n`. Each application uses the
+translations provided by its Debian package. After signing in to Xfce, run
+`locale` to check the session language and `locale -a` to see the generated locales.
+
+### Add a desktop language after installation
+
+You can add a language to an installed system using Debian APT and an
+administrator account. The steps below use Indonesian. For another language,
+use its UTF-8 locale from `/etc/locale.gen` and substitute the matching catalog
+directories. For example, Japanese uses `ja_JP.UTF-8` and the directories
+`ja` and `ja_JP`.
+
+1. Allow dpkg to install the language's translation catalogs. The
+   `90xfce-locales` file is read after Isar's `50isar-locales` filter.
+   To add more languages later, edit `90xfce-locales` and keep the existing
+   entries.
+
+   ```sh
+   sudoedit /etc/dpkg/dpkg.cfg.d/90xfce-locales
+   ```
+
+   Add these lines and save the file.
+
+   ```text
+   path-include=/usr/share/locale/id
+   path-include=/usr/share/locale/id/*
+   path-include=/usr/share/locale/id_ID
+   path-include=/usr/share/locale/id_ID/*
+   ```
+
+2. Generate the locale and set the system default. In the first dialog,
+   select `id_ID.UTF-8 UTF-8` and keep any locales you still use. In the
+   second dialog, select `id_ID.UTF-8` as the default.
+
+   ```sh
+   sudo dpkg-reconfigure locales
+   ```
+
+3. Reinstall the desktop packages so dpkg restores their available
+   translations. Use the same reinstall command with the package name of
+   any additional app you want translated.
+
+   ```sh
+   sudo apt update
+   sudo apt install --reinstall xfce4-panel xfce4-session xfce4-settings \
+     xfce4-appfinder xfdesktop4 xfwm4 thunar libgtk-3-common lightdm-gtk-greeter
+   ```
+
+4. Sign out and back in, then run `locale` in an Xfce terminal to check
+   that `LANG` matches your chosen locale. If the login screen offers a
+   language selector, choose your language there as well.
+
 ### Build and run the VirtualBox preset
 
 ```sh
