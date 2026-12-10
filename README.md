@@ -82,22 +82,24 @@ directories. For example, Japanese uses `ja_JP.UTF-8` and the directories
    path-include=/usr/share/locale/id_ID/*
    ```
 
-2. Generate the locale and set the system default. In the first dialog,
+2. Generate the locale and set the system default. At the first prompt,
    select `id_ID.UTF-8 UTF-8` and keep any locales you still use. In the
-   second dialog, select `id_ID.UTF-8` as the default.
+   second prompt, select `id_ID.UTF-8` as the default.
 
    ```sh
    sudo dpkg-reconfigure locales
    ```
 
 3. Reinstall the desktop packages so dpkg restores their available
-   translations. Use the same reinstall command with the package name of
-   any additional app you want translated.
+   translations. Some applications ship catalogs in a separate data
+   package, such as `thunar-data` for Thunar.
 
    ```sh
    sudo apt update
    sudo apt install --reinstall xfce4-panel xfce4-session xfce4-settings \
-     xfce4-appfinder xfdesktop4 xfwm4 thunar libgtk-3-common lightdm-gtk-greeter
+     xfce4-appfinder xfdesktop4 xfdesktop4-data xfwm4 thunar thunar-data \
+     libxfce4ui-common libxfce4util-common libgarcon-common libgtk-3-common \
+     lightdm-gtk-greeter
    ```
 
 4. Sign out and back in, then run `locale` in an Xfce terminal to check
@@ -143,6 +145,13 @@ commit [9344123](https://github.com/KyotoBlazeDev/CIP-Core-Xfce/commit/9344123bf
 The build produced the Trixie x86-UEFI WIC and its matching SPDX 2.3 report.
 The WIC manifest lists the kernel package version
 `6.12.111-cip32+r0+yoga1+gpu1+wifi1`.
+
+On December 10, 2026, the
+[post-install language steps](#add-a-desktop-language-after-installation)
+were tested on an existing Debian Trixie Xfce image in QEMU using cached
+Debian packages. After signing out and back in, the Xfce session reported
+`LANG=id_ID.UTF-8`, and the panel, desktop icons, and Thunar menus appeared
+in Indonesian. The switch required neither an image rebuild nor a guest reboot.
 
 ## Boot and test
 
