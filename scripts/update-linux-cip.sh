@@ -38,7 +38,7 @@ for MAJOR_VERSION in 4.4 4.19 5.10 6.1 6.12; do
 		exit 1
 	fi
 
-	LAST_ENTRY=$(grep "cip[0-9]\+\.tar\.xz" sha256sums.asc | sort -t p -k 3n | tail -1)
+	LAST_ENTRY=$(grep "cip[0-9]\+\.tar\.xz" sha256sums.asc | sort -k 2 -V | tail -1)
 	VERSION=${LAST_ENTRY/*linux-cip-/}
 	VERSION=${VERSION/.tar.xz/}
 	RECIPE_FILE=linux-cip_${VERSION}.bb
@@ -56,7 +56,7 @@ for MAJOR_VERSION in 4.4 4.19 5.10 6.1 6.12; do
 	fi
 
 	if [ "${MAJOR_VERSION}" != "6.12" ]; then
-		LAST_ENTRY=$(grep "rt[0-9]\+\.tar\.xz" sha256sums.asc | sort -t p -k 3n | tail -1)
+		LAST_ENTRY=$(grep "rt[0-9]\+\.tar\.xz" sha256sums.asc | sort -k 2 -V | tail -1)
 		VERSION=${LAST_ENTRY/*linux-cip-/}
 		VERSION=${VERSION/.tar.xz/}
 		RECIPE_FILE=linux-cip-rt_${VERSION}.bb

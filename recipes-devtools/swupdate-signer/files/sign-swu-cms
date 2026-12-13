@@ -1,34 +1,98 @@
 #!/bin/sh
 #
+# Copyright (c) Siemens AG, 2026
+#
+# Authors:
+#  Quirin Gylstorff <quirin.gylstorff@siemens.com>
+#  Alexander Heinisch <alexander.heinisch@siemens.com>
+#
 # SPDX-License-Identifier: MIT
 #
-in_file=$1
-out_file=$2
-inkey="/usr/share/swupdate-signing/swupdate-sign.key"
-cert="/usr/share/swupdate-signing/swupdate-sign.crt"
 
-error_msg() {
+set -eu
+
+default_inkey="/usr/share/swupdate-signing/swupdate-sign.key"
+default_cert="/usr/share/swupdate-signing/swupdate-sign.crt"
+
+usage() {
+	cat <<EOF
+Usage: ${0##*/} [OPTIONS] SIGNEE SIGNED
+
+Sign SIGNEE using the specified key and certificate, and write the signed output to SIGNED.
+
+Arguments:
+  SIGNEE                  Path to read the file to be signed
+  SIGNED                  Path to write the signed file
+
+Options:
+  -k, --key FILE          Private key to use for signing.
+                          Defaults to ${default_inkey}
+  -c, --cert FILE         CA certificate (chain) used to verify the produced
+                          signature before repacking.
+                          Defaults to ${default_cert}
+  -h, --help              Show this help and exit.
+EOF
+}
+
+signee=""
+signed=""
+inkey="$default_inkey"
+cert="$default_cert"
+
+bail_out() {
 	echo "$1" 1>&2
+	usage >&2
 	exit 1
 }
 
+while [ $# -gt 0 ]; do
+	case "$1" in
+	-h | --help)
+		usage
+		exit 0
+		;;
+	-k | --key)
+		[ $# -ge 2 ] || bail_out "error: $1 requires an argument"
+		inkey="$2"
+		shift 2
+		;;
+	-c | --cert)
+		[ $# -ge 2 ] || bail_out "error: $1 requires an argument"
+		cert="$2"
+		shift 2
+		;;
+	-*)
+		bail_out "error: unknown option: $1"
+		;;
+	*)
+		if [ $# -eq 2 ]; then
+			signee="$1"
+			signed="$2"
+		else
+			bail_out "error: incorrect number of arguments. Expected SIGNEE and SIGNED."
+		fi
+		break
+		;;
+	esac
+done
+
 if ! openssl rsa -check -noout -in "$inkey"; then
-	error_msg "key '$inkey' is not a rsa key"
+	bail_out "key '$inkey' is not a rsa key"
 fi
 
 if ! openssl x509 -noout -in "$cert"; then
-	error_msg  "certificate '$cert' is not a certificate"
+	bail_out "certificate '$cert' is not a certificate"
 fi
 
 key_md5=$(openssl rsa -modulus -noout -in "$inkey" | openssl md5)
 cert_md5=$(openssl x509 -modulus -noout -in "$cert" | openssl md5)
 if [ "$key_md5" != "$cert_md5" ]; then
-	error_msg "key '$inkey' does not match certificate '$cert' "
+	bail_out "key '$inkey' does not match certificate '$cert' "
 fi
 
 openssl cms \
-	-sign -in "$in_file" \
-	-out "$out_file" \
+	-sign -in "$signee" \
+	-out "$signed" \
 	-signer "$cert" \
 	-inkey "$inkey" \
 	-outform DER -noattr -binary

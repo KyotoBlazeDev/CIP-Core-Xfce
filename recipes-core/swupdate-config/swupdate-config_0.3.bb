@@ -22,7 +22,7 @@ PN .= "-${MACHINE}"
 SRC_URI = "file://swupdate.cfg.tmpl \
            file://hwrevision.tmpl"
 
-SWUPDATE_DIGEST_PROVIDER = "digest-provider = "pkcs#7mbedtls";"
+SWUPDATE_DIGEST_PROVIDER = "digest-provider = "opensslCMS";"
 SWUPDATE_DIGEST_PROVIDER:trixie = ""
 SWUPDATE_DIGEST_PROVIDER:bookworm = ""
 SWUPDATE_DIGEST_PROVIDER:bullseye = ""
