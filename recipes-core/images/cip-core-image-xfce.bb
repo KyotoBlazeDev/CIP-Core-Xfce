@@ -5,6 +5,7 @@
 
 require cip-core-image.inc
 
+MAINTAINER = "${CIP_XFCE_MAINTAINER}"
 DESCRIPTION = "CIP-Core Xfce Desktop Edition"
 
 IMAGE_INSTALL += "customizations"
@@ -43,6 +44,7 @@ IMAGE_PREINSTALL += " \
     network-manager \
     network-manager-gnome \
     sudo \
+    logrotate \
     curl \
     wget \
     git \
@@ -68,6 +70,7 @@ IMAGE_PREINSTALL += " \
     pciutils \
     usbutils \
     eject \
+    e2fsprogs \
     exfatprogs \
 "
 

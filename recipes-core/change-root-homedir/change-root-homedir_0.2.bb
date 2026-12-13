@@ -11,6 +11,7 @@
 inherit dpkg-raw
 
 MAINTAINER = "cip-dev <cip-dev@lists.cip-project.org>"
+MAINTAINER:trixie = "${CIP_XFCE_MAINTAINER}"
 
 DESCRIPTION = "Move roots homedir to /home for read-only rootfs"
 
