@@ -1,0 +1,8 @@
+# SPDX-License-Identifier: MIT
+header:
+  version: 14
+
+# Only Xfce image and standalone Xfce kernel targets opt in.
+local_conf_header:
+  xfce_maintainer: |
+    OVERRIDES:append = ":cip-xfce"

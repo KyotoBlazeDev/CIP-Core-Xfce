@@ -1,6 +1,8 @@
 # SPDX-License-Identifier: MIT
 header:
   version: 14
+  includes:
+    - kas/opt/xfce-maintainer.yml
 
 target: linux-cip
 

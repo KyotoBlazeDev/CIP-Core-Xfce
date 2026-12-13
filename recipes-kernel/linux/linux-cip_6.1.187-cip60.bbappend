@@ -1,4 +1,4 @@
-MAINTAINER = "${CIP_XFCE_MAINTAINER}"
+MAINTAINER:cip-xfce = "${CIP_XFCE_MAINTAINER}"
 
 CIP_XFCE_INTEL_WIFI ?= "0"
 SRC_URI:append = "${@bb.utils.contains('CIP_XFCE_INTEL_WIFI', '1', ' file://xfce-intel-wifi.cfg', '', d)}"

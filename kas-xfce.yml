@@ -1,5 +1,7 @@
 header:
   version: 14
+  includes:
+    - kas/opt/xfce-maintainer.yml
 
 machine: x86-uefi
 distro: cip-core-bookworm
