@@ -11,8 +11,8 @@ desktop graphics and Wi-Fi profiles, first-boot enrollment, and recovery tools.
 
 ## Build the Trixie Xfce image
 
-Use a Linux build environment with Git and Docker or Podman. The example
-selects Linux 6.12.111-cip32 and the broad GPU and Wi-Fi profiles.
+Use a Linux build environment with Git and Docker or Podman. The recommended
+build uses Linux 6.12.120-cip37 with the broad GPU and Wi-Fi profiles.
 
 > **Security warning:** Membership in the `docker` group effectively grants
 > root-level privileges on the build host. Only grant it to trusted development
@@ -22,8 +22,11 @@ selects Linux 6.12.111-cip32 and the broad GPU and Wi-Fi profiles.
 git clone https://github.com/KyotoBlazeDev/CIP-Core-Xfce.git
 cd CIP-Core-Xfce
 ./kas-container --isar-privileged build \
-  kas-cip.yml:kas/board/x86-uefi.yml:kas-xfce-broad-gpu.yml:kas-xfce-broad-wifi.yml:kas-xfce-cip32.yml
+  kas-cip.yml:kas/board/x86-uefi.yml:kas-xfce-broad-gpu.yml:kas-xfce-broad-wifi.yml:kas-xfce-cip37.yml
 ```
+
+To build the previous baseline with Linux 6.12.111-cip32, replace
+`kas-xfce-cip37.yml` with `kas-xfce-cip32.yml` in the command above.
 
 The build writes its artifacts to `build/tmp/deploy/images/x86-uefi/`.
 
@@ -46,7 +49,7 @@ The image filename includes the default locale, such as `id_ID.UTF-8`.
 
 ```sh
 ./kas-container --isar-privileged build \
-  kas-cip.yml:kas/board/x86-uefi.yml:kas-xfce-broad-gpu.yml:kas-xfce-broad-wifi.yml:kas-xfce-cip32.yml:kas-xfce-language.yml
+  kas-cip.yml:kas/board/x86-uefi.yml:kas-xfce-broad-gpu.yml:kas-xfce-broad-wifi.yml:kas-xfce-cip37.yml:kas-xfce-language.yml
 ```
 
 To choose a different language, use its UTF-8 entry from Debian's
@@ -139,6 +142,14 @@ and resize the VM window. The desktop resolution should follow the window, and
 the pointer should move across its boundary without pressing the Host key.
 
 ## Build validation
+
+On December 13, 2026, the Trixie broad GPU and Wi-Fi images from
+[2220d9b](https://github.com/KyotoBlazeDev/CIP-Core-Xfce/commit/2220d9be319aea3940bd44f84b54c32d77435e07)
+passed the UEFI boot smoke test in QEMU with OVMF and VirtIO graphics.
+Both 6.12.120-cip37 and 6.12.111-cip32 reached the LightDM login screen.
+Only `linux-image-cip` differed between the two 1,014-package manifests.
+Both guests logged the same MWAIT, VSOCK and ALSA rule errors before login.
+Physical GPU and Wi-Fi validation remains pending for these images.
 
 On November 23, 2026, all 127 BitBake tasks passed from GitHub source
 commit [9344123](https://github.com/KyotoBlazeDev/CIP-Core-Xfce/commit/9344123bf5f96163b62a36d1572fa88de13248ce).
