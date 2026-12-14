@@ -1,0 +1,12 @@
+#!/bin/sh
+# SPDX-License-Identifier: MIT
+
+status=0
+/usr/sbin/cip-core-installer || status=$?
+
+if [ -t 0 ]; then
+    printf '\nPress Enter to close this window...'
+    IFS= read -r reply || :
+fi
+
+exit "$status"

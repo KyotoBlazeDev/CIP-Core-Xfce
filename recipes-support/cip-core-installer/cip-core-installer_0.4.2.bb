@@ -1,8 +1,8 @@
 DESCRIPTION = "CIP-Core installer preflight utility"
 MAINTAINER = "${CIP_XFCE_MAINTAINER}"
 
-DEBIAN_DEPENDS = "util-linux, mount, fdisk, xfce4-terminal, adduser, passwd, kbd, sudo"
-SRC_URI = "file://cip-core-installer file://cip-core-preflight.desktop file://first-user-setup file://cip-core-first-user.service"
+DEBIAN_DEPENDS = "util-linux, mount, fdisk, exo-utils, xfce4-terminal | x-terminal-emulator, adduser, passwd, kbd, sudo"
+SRC_URI = "file://cip-core-installer file://cip-core-preflight.desktop file://cip-core-preflight-terminal file://first-user-setup file://cip-core-first-user.service"
 S = "${WORKDIR}/src"
 
 inherit dpkg-raw
@@ -16,6 +16,7 @@ do_install() {
     install -m 0755 "${WORKDIR}/first-user-setup" "${D}/usr/lib/cip-core/first-user-setup"
     install -m 0644 "${WORKDIR}/cip-core-first-user.service" "${D}/${CIP_FIRST_USER_UNIT_DIR}/cip-core-first-user.service"
     install -m 0755 "${WORKDIR}/cip-core-installer" "${D}/usr/sbin/cip-core-installer"
+    install -m 0755 "${WORKDIR}/cip-core-preflight-terminal" "${D}/usr/lib/cip-core/cip-core-preflight-terminal"
     install -m 0644 "${WORKDIR}/cip-core-preflight.desktop" "${D}/usr/share/applications/cip-core-preflight.desktop"
 }
 

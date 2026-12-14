@@ -1,8 +1,9 @@
 # CIP-Core Preflight 0.4.2
 
 Run **CIP-Core Preflight** from the Xfce Applications Menu under **System**,
-or run `/usr/sbin/cip-core-installer` from a terminal. The launcher holds the
-terminal open after the report and runs as the signed-in user. Preflight reads
+or run `/usr/sbin/cip-core-installer` from a terminal. The menu launcher uses
+the terminal selected in Xfce Default Applications, such as Kitty, and waits
+for Enter after showing the report. It runs as the signed-in user. Preflight reads
 system and hardware information. It has no disk writes or elevation prompt.
 The hardware report lists registered touchpads and wireless interfaces with
 available driver names and device IDs. The wireless check uses local kernel
@@ -40,6 +41,8 @@ development accounts. The Preflight launcher and CLI remain read-only.
 
 Preflight lists whole disks and their partitions, filesystem types, free space
 inside mounted filesystems, removable flags, transports and mount points.
+RAM-backed zram devices can appear in the inventory and are excluded from
+installation target checks.
 It resolves the running root by kernel device number and marks the associated
 disk and disks with mounted boot filesystems as protected. When root ancestry
 or mount/swap state is ambiguous, target recommendations are withheld.
@@ -149,6 +152,7 @@ From the repository root:
 ```sh
 pkg=recipes-support/cip-core-installer
 sh -n "$pkg/files/cip-core-installer"
+sh -n "$pkg/files/cip-core-preflight-terminal"
 sh -n "$pkg/tests/test-preflight.sh"
 sh "$pkg/tests/test-preflight.sh"
 desktop-file-validate "$pkg/files/cip-core-preflight.desktop"
@@ -156,7 +160,8 @@ desktop-file-validate "$pkg/files/cip-core-preflight.desktop"
 ```
 
 After booting the image, check the launcher from an ordinary Xfce session.
-Confirm the terminal stays open and Preflight reports local disks under Storage.
+Confirm the preferred terminal opens, Preflight reports local disks under
+Storage, and pressing Enter closes the terminal.
 Check the default systemd policy and boot journal:
 
 ```sh

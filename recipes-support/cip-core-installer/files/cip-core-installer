@@ -231,7 +231,8 @@ check_storage() {
         return
     fi
     printf '%s\n' "$inventory"
-    physical=$(printf '%s\n' "$disks" | awk '$3 == "disk"')
+    # lsblk labels RAM-backed zram devices as disks too.
+    physical=$(printf '%s\n' "$disks" | awk '$3 == "disk" && $1 !~ /^\/dev\/zram[0-9]+$/')
     if [ -z "$physical" ]; then
         report UNKNOWN "Storage" "No whole disks found; no target recommendations"
         return

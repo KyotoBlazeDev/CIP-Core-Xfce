@@ -89,10 +89,11 @@ printf "Start End Sectors Size\n1000 2000 1001 512512\n"'
 stub lsblk '
 case "$*" in
     "-o NAME,SIZE,TYPE,FSTYPE,FSAVAIL,MODEL,TRAN,RM,MOUNTPOINTS")
-        echo "fixture inventory" ;;
+        printf "fixture inventory\nzram0 4G disk swap [SWAP]\n" ;;
     "-bdnro PATH,MAJ:MIN,TYPE,SIZE,RO,LOG-SEC")
         [ "${STORAGE_LAYOUT:-usb}" != missing ] || exit 0
         printf "/dev/sda 8:0 disk 32000000000 0 512\n/dev/nvme0n1 259:0 disk 1000000000000 0 512\n"
+        printf "/dev/zram0 252:0 disk 4294967296 0 4096\n"
         if [ "${STORAGE_LAYOUT:-usb}" != baseline ]; then
             case "${STORAGE_LAYOUT:-usb}" in
                 small) size=4294967295 ;;
@@ -130,6 +131,9 @@ run 0
 expect '[PASS] TPM - Optional interface is absent'
 expect '[PASS] Power supplies - No devices exposed by the optional interface'
 expect 'PASS=15 WARN=0 FAIL=0 UNKNOWN=0'
+expect 'zram0 4G disk swap [SWAP]'
+reject '/dev/zram0:'
+reject '/dev/zram0 ('
 expect "[PASS] Touchpad - Touchpad registered"
 expect "Fixture Touchpad (driver: hid-multitouch)"
 expect "ID 04f3:317c"
