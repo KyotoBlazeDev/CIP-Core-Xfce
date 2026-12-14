@@ -27,6 +27,11 @@ variables:
   separate_home_partition: disable
   factory_reset: disable
   no_kernel: disable
+  # Repository and tag of the lavacli container image used by the LAVA test
+  # jobs. Override them to build, push and test an image independently of
+  # mainline.
+  LAVACLI_IMAGE: $CI_REGISTRY_IMAGE/lavacli
+  LAVACLI_TAG: latest
 
 stages:
   - build
@@ -469,7 +474,7 @@ build:qemu-arm-base-forky:
 
 .test-cip-core:
   stage: test
-  image: $CI_REGISTRY_IMAGE/lavacli
+  image: $LAVACLI_IMAGE:$LAVACLI_TAG
   rules:
     - if: $CI_COMMIT_TAG
       when: never
@@ -1002,8 +1007,8 @@ lavacli-container:
   before_script:
     - echo $CI_REGISTRY_PASSWORD | buildah login -u $CI_REGISTRY_USER --password-stdin $CI_REGISTRY
   script:
-    - buildah build -f scripts/Dockerfile.lavacli -t $CI_REGISTRY_IMAGE/lavacli .
-    - buildah push $CI_REGISTRY_IMAGE/lavacli
+    - buildah build -f scripts/Dockerfile.lavacli -t $LAVACLI_IMAGE:$LAVACLI_TAG .
+    - buildah push $LAVACLI_IMAGE:$LAVACLI_TAG
   rules:
     - if: '$CI_PIPELINE_SOURCE == "schedule" && $LAVACLI_CONTAINER'
 
