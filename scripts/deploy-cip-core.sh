@@ -48,33 +48,53 @@ if [ "${NO_KERNEL}" = "enable" ]; then
 	BASE_PATH="${BASE_PATH}-nokernel"
 fi
 
-if [ -f "${BASE_PATH}.wic" ]; then
-	echo "Uploading artifacts..."
-	if [ "$DEPLOY" = "swus" ]; then
+if [ "$DEPLOY" = "swus" ]; then
+	if [ -f "${BASE_PATH}.swu" ]; then
+		echo "Uploading artifacts..."
 		aws s3 cp --no-progress --acl public-read "${BASE_PATH}.swu" "${S3_TARGET}"
 		if [ -f "${BASE_PATH}-broken.swu" ]; then
 			aws s3 cp --no-progress --acl public-read "${BASE_PATH}-broken.swu" "${S3_TARGET}"
 		fi
-	elif [ "$DEPLOY" = "wic-partitions" ]; then
-		# deploy individual wic partitions, helpful for RB tests
-		cd build/tmp/deploy/images/"$TARGET"
-		tar --ignore-failed-read -cJf "${BASE_FILENAME}-wic-partitions.tar.xz" "${BASE_FILENAME}".wic.p*
-		aws s3 cp --no-progress --acl public-read "${BASE_FILENAME}-wic-partitions.tar.xz" "${S3_TARGET}"
-		cd -
 	else
-		echo "Compressing $BASE_FILENAME.wic..."
-		xz -9 -k -T0 "${BASE_PATH}.wic"
-		aws s3 cp --no-progress --acl public-read "${BASE_PATH}.wic.xz" "${S3_TARGET}"
-		aws s3 cp --no-progress --acl public-read "${BASE_PATH}.wic.bmap" "${S3_TARGET}"
-
-		if [ -f "build/tmp/deploy/images/$TARGET/firmware.bin" ]; then
-			aws s3 cp --no-progress --acl public-read "build/tmp/deploy/images/$TARGET/firmware.bin" "${S3_TARGET}"
+		echo "swu not found: ${BASE_PATH}.swu" >&2
+		exit 1
+	fi
+elif [ "$DEPLOY" = "wic-partitions" ]; then
+	# deploy individual wic partitions, helpful for RB tests
+	command -v xz >/dev/null || { echo "xz missing" >&2; exit 1; }
+	cd build/tmp/deploy/images/"$TARGET"
+	if ! ls "${BASE_FILENAME}".wic.p* >/dev/null 2>&1; then
+		echo "no wic partitions found for ${BASE_FILENAME}" >&2
+		exit 1
+	fi
+	tar -cJf "${BASE_FILENAME}-wic-partitions.tar.xz" "${BASE_FILENAME}".wic.p*
+	aws s3 cp --no-progress --acl public-read "${BASE_FILENAME}-wic-partitions.tar.xz" "${S3_TARGET}"
+	cd -
+elif [ -f "${BASE_PATH}.wic" ]; then
+	# a wic image was built, so Isar must have produced the .wic.bmap
+	for f in "${BASE_PATH}.wic" "${BASE_PATH}.wic.bmap"; do
+		if [ ! -f "$f" ]; then
+			echo "not found: $f" >&2
+			exit 1
 		fi
+	done
+	echo "Compressing $BASE_FILENAME.wic..."
+	xz -9 -k -T0 "${BASE_PATH}.wic"
+	echo "Uploading artifacts..."
+	aws s3 cp --no-progress --acl public-read "${BASE_PATH}.wic.xz" "${S3_TARGET}"
+	aws s3 cp --no-progress --acl public-read "${BASE_PATH}.wic.bmap" "${S3_TARGET}"
+
+	if [ -f "build/tmp/deploy/images/$TARGET/firmware.bin" ]; then
+		aws s3 cp --no-progress --acl public-read "build/tmp/deploy/images/$TARGET/firmware.bin" "${S3_TARGET}"
 	fi
 else
 	if [ -f "${BASE_PATH}.tar.gz" ]; then
 		echo "Uploading artifacts..."
 		aws s3 cp --no-progress --acl public-read "${BASE_PATH}.tar.gz" "${S3_TARGET}"
+	elif [ "${NO_KERNEL}" = "enable" ]; then
+		# without wic and kernel, the tarball is the only image
+		echo "not found: ${BASE_PATH}.tar.gz" >&2
+		exit 1
 	fi
 
 	if [ "${NO_KERNEL}" = "enable" ]; then
