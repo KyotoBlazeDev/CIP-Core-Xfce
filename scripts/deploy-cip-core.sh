@@ -61,14 +61,14 @@ if [ "$DEPLOY" = "swus" ]; then
 	fi
 elif [ "$DEPLOY" = "wic-partitions" ]; then
 	# deploy individual wic partitions, helpful for RB tests
-	command -v xz >/dev/null || { echo "xz missing" >&2; exit 1; }
+	command -v zstd >/dev/null || { echo "zstd missing" >&2; exit 1; }
 	cd build/tmp/deploy/images/"$TARGET"
 	if ! ls "${BASE_FILENAME}".wic.p* >/dev/null 2>&1; then
 		echo "no wic partitions found for ${BASE_FILENAME}" >&2
 		exit 1
 	fi
-	tar -cJf "${BASE_FILENAME}-wic-partitions.tar.xz" "${BASE_FILENAME}".wic.p*
-	aws s3 cp --no-progress --acl public-read "${BASE_FILENAME}-wic-partitions.tar.xz" "${S3_TARGET}"
+	tar --zst -cf "${BASE_FILENAME}-wic-partitions.tar.zst" "${BASE_FILENAME}".wic.p*
+	aws s3 cp --no-progress --acl public-read "${BASE_FILENAME}-wic-partitions.tar.zst" "${S3_TARGET}"
 	cd -
 elif [ -f "${BASE_PATH}.wic" ]; then
 	# a wic image was built, so Isar must have produced the .wic.bmap
@@ -79,9 +79,9 @@ elif [ -f "${BASE_PATH}.wic" ]; then
 		fi
 	done
 	echo "Compressing $BASE_FILENAME.wic..."
-	xz -9 -k -T0 "${BASE_PATH}.wic"
+	zstd -k -T0 "${BASE_PATH}.wic"
 	echo "Uploading artifacts..."
-	aws s3 cp --no-progress --acl public-read "${BASE_PATH}.wic.xz" "${S3_TARGET}"
+	aws s3 cp --no-progress --acl public-read "${BASE_PATH}.wic.zst" "${S3_TARGET}"
 	aws s3 cp --no-progress --acl public-read "${BASE_PATH}.wic.bmap" "${S3_TARGET}"
 
 	if [ -f "build/tmp/deploy/images/$TARGET/firmware.bin" ]; then
