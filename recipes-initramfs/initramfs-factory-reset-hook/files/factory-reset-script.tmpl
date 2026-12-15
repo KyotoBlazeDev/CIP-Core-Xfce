@@ -73,9 +73,15 @@ if /usr/sbin/get-factory-reset.sh --delete | grep -q "factory-reset"; then
         if [ "${wipedisk}" = "true" ]; then
             log_begin_msg "Clear device $target_device"
             device_size=$(blockdev --getsz "${target_device}")
-            if ! dd if=/dev/zero of="${target_device}" bs=512 \
-                    count="${device_size}" conv=fsync; then
+            count_1m=$(( device_size / 2048 ))
+            rem_sectors=$(( device_size % 2048 ))
+            if ! dd if=/dev/zero of="${target_device}" bs=1M \
+                    count="${count_1m}" status=progress conv=fsync; then
                 log_warning_msg "Could not clear partition $target_device"
+            fi
+            if ! dd if=/dev/zero of="${target_device}" bs=512 \
+                    seek=$(( count_1m * 2048 )) count="${rem_sectors}" conv=fsync; then
+                log_warning_msg "Could not clear remaining sectors on $target_device"
             fi
             log_end_msg "Finished clearing device $target_device"
         fi
