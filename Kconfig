@@ -287,6 +287,7 @@ config IMAGE_SECURITY
 	select IMAGE_SECURE_BOOT
 	select IMAGE_DATA_ENCRYPTION
 	depends on HAS_SWUPDATE && HAS_SECURE_BOOT && HAS_DISK_ENCRYPTION
+	depends on !DEBIAN_BULLSEYE && !DEBIAN_BUSTER
 	help
 	  This enables security, encryption, secureboot and swupdate for IEC 62443-4-2.
 
