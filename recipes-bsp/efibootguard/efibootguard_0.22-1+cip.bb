@@ -10,7 +10,6 @@
 #
 
 DESCRIPTION = "efibootguard boot loader"
-DESCRIPTION_DEV = "efibootguard development library"
 HOMEPAGE = "https://github.com/siemens/efibootguard"
 LICENSE = "GPL-2.0"
 LIC_FILES_CHKSUM = "file://${LAYERDIR_isar}/licenses/COPYING.GPLv2;md5=751419260aa954499f7abaabaa882bbe"
@@ -42,14 +41,6 @@ inherit dpkg
 DEPENDS:buster   = "python-shtab"
 DEPENDS:bullseye = "python-shtab"
 DEPENDS:bookworm = "python-shtab"
-
-# needed for buster, bullseye could use compat >= 13
-python() {
-    arch = d.getVar('DISTRO_ARCH')
-    cmd = 'dpkg-architecture -a {} -q DEB_HOST_MULTIARCH'.format(arch)
-    with os.popen(cmd) as proc:
-        d.setVar('DEB_HOST_MULTIARCH', proc.read())
-}
 
 do_prepare_build() {
     deb_add_changelog
