@@ -21,8 +21,8 @@ EBG_VERSION = "${@d.getVar('PV').split('-')[0]}"
 SRC_URI = " \
     https://github.com/siemens/efibootguard/archive/refs/tags/v${EBG_VERSION}.tar.gz;downloadfilename=efibootguard_${EBG_VERSION}.orig.tar.gz;unpack=0;name=tarball \
     git://salsa.debian.org/debian/efibootguard.git;protocol=https;branch=master;name=debian \
-    file://debian-patches/0001-d-control-Make-compatible-with-debian-buster.patch \
     "
+SRC_URI:append:buster = " file://debian-patches/0001-d-control-Make-compatible-with-debian-buster.patch"
 SRC_URI[tarball.sha256sum] = "6c68c541311dcc8c2be0042f7887acc2a24d2ac68a88d426380fdbda9f476ae8"
 SRCREV_debian = "5d27085b1fcacce130deecc5347792437acbeda6"
 
