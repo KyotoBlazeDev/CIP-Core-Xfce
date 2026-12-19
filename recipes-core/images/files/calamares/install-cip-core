@@ -1,0 +1,15 @@
+#!/bin/sh
+# SPDX-License-Identifier: MIT
+set -eu
+
+case " $(cat /proc/cmdline) " in
+    *" boot=live "*) ;;
+    *) exit 1 ;;
+esac
+
+case " $(cat /proc/cmdline) " in
+    *" cip-calamares-debug "*) set -- -d ;;
+    *) set -- ;;
+esac
+
+exec sudo -n DISPLAY="${DISPLAY:?}" XAUTHORITY="${XAUTHORITY:-$HOME/.Xauthority}" /usr/bin/calamares "$@"

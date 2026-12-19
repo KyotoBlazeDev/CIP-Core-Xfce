@@ -36,6 +36,9 @@ The build writes its artifacts to `build/tmp/deploy/images/x86-uefi/`.
 | `.wic.spdx.json` | SPDX software bill of materials for the matching WIC |
 | `.wic.manifest` | Package and version list for the matching WIC |
 
+For Lenovo ThinkPad pilot builds and per-model qualification, see the
+[pilot profile and acceptance checklist](doc/README.thinkpad-pilot.md).
+
 ### Build with a preferred desktop language
 
 Isar keeps translation files for the locales listed in `LOCALE_GEN`. Generating

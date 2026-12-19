@@ -1,0 +1,19 @@
+# SPDX-License-Identifier: MIT
+header:
+  version: 23
+  includes:
+    - kas-cip.yml
+    - kas/board/x86-uefi.yml
+    - kas-xfce-broad-gpu.yml
+    - kas-xfce-broad-wifi.yml
+    - kas-xfce-cip37.yml
+
+local_conf_header:
+  root_password: |
+    USERS += "root"
+    USER_root[password] = "!"
+  thinkpad_new_hardware: |
+    CIP_XFCE_THINKPAD_NEW_HARDWARE = "1"
+  thinkpad_pilot: |
+    BASE_REPO_FEATURES:append = " cache-deb-src"
+    IMAGE_FULLNAME:append = "-thinkpad-pilot"

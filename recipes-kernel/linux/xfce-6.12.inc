@@ -33,3 +33,7 @@ PR:append:cip-xfce = "+btf1"
 
 SRC_URI:append:cip-xfce = " file://xfce-zram.cfg"
 PR:append:cip-xfce = "+zram1"
+
+CIP_XFCE_THINKPAD_NEW_HARDWARE ?= "0"
+SRC_URI:append:cip-xfce = "${@bb.utils.contains('CIP_XFCE_THINKPAD_NEW_HARDWARE', '1', ' file://xfce-thinkpad-new-hardware.cfg', '', d)}"
+PR:append:cip-xfce = "${@bb.utils.contains('CIP_XFCE_THINKPAD_NEW_HARDWARE', '1', '+thinkpad1', '', d)}"

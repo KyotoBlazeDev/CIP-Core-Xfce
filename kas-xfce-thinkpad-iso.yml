@@ -1,0 +1,9 @@
+# SPDX-License-Identifier: MIT
+header:
+  version: 23
+  includes:
+    - kas-xfce-thinkpad.yml
+
+local_conf_header:
+  thinkpad_iso: |
+    CIP_XFCE_CALAMARES = "1"

@@ -1,0 +1,10 @@
+# SPDX-License-Identifier: MIT
+header:
+  version: 23
+  includes:
+    - kas-xfce-thinkpad.yml
+
+local_conf_header:
+  thinkpad_pilot: |
+    BASE_REPO_FEATURES:append = " cache-deb-src"
+    IMAGE_FULLNAME:append = "-thinkpad-l15-gen2-amd-pilot"

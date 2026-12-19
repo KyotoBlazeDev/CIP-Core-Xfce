@@ -15,6 +15,7 @@ X86_UEFI_DEFAULT_WKS = "${@'xfce-trixie-grub.wks' if d.getVar('DISTRO') == 'cip-
 XFCE_GRUB_IMAGE = "${@'1' if d.getVar('WKS_FILE') == 'xfce-trixie-grub.wks' else '0'}"
 IMAGE_PREINSTALL += "${@'memtest86+' if d.getVar('XFCE_GRUB_IMAGE') == '1' else ''}"
 IMAGER_INSTALL:wic:append = "${@' ' + d.getVar('GRUB_BOOTLOADER_INSTALL') if d.getVar('XFCE_GRUB_IMAGE') == '1' else ''}"
+IMAGER_BOM:wic:append = "${@' ' + d.getVar('GRUB_BOOTLOADER_INSTALL') if d.getVar('XFCE_GRUB_IMAGE') == '1' else ''}"
 do_image_wic[file-checksums] += "${@d.getVar('LAYERDIR_cip-core') + '/wic/xfce-trixie-grub.cfg:True' if d.getVar('XFCE_GRUB_IMAGE') == '1' else ''}"
 
 CIP_IMAGE_OPTIONS ?= ""
@@ -193,3 +194,6 @@ require ${@bb.utils.contains("CIP_XFCE_BROAD_GPU", "1", "cip-xfce-broad-gpu.inc"
 CIP_XFCE_BROAD_WIFI ?= "0"
 IMAGE_PREINSTALL += "${@'firmware-mediatek firmware-brcm80211' if d.getVar('DISTRO') == 'cip-core-trixie' and d.getVar('CIP_XFCE_BROAD_WIFI') == '1' else ''}"
 IMAGE_FULLNAME:append = "${@bb.utils.contains('CIP_XFCE_BROAD_WIFI', '1', '-broad-wifi', '', d)}"
+
+CIP_XFCE_CALAMARES ?= "0"
+require ${@bb.utils.contains('CIP_XFCE_CALAMARES', '1', 'cip-xfce-calamares.inc', '', d)}

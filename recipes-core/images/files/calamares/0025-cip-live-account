@@ -1,0 +1,19 @@
+#!/bin/sh
+# SPDX-License-Identifier: MIT
+set -eu
+
+# Create the account in the live overlay before live-config sets up sudo
+# and LightDM. The installer copies the underlying SquashFS.
+case " $(cat /proc/cmdline) " in
+    *" boot=live "*) ;;
+    *) exit 0 ;;
+esac
+
+case " $(cat /proc/cmdline) " in
+    *" username=cip-live "*) ;;
+    *) exit 0 ;;
+esac
+
+if ! getent passwd cip-live >/dev/null; then
+    useradd --create-home --user-group --groups audio,video --shell /bin/bash cip-live
+fi

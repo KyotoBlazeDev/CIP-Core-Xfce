@@ -1006,3 +1006,31 @@ lavacli-container:
     - buildah push $CI_REGISTRY_IMAGE/lavacli
   rules:
     - if: '$CI_PIPELINE_SOURCE == "schedule" && $LAVACLI_CONTAINER'
+
+cve-checks:thinkpad-pilot:
+  extends: .xfce-security
+  stage: cve-check
+  image: registry.gitlab.com/cip-project/cip-core/debian-cve-checker:build-latest
+  needs:
+    - job: build:thinkpad-pilot-inventory
+      artifacts: true
+  script:
+    - scripts/check-xfce-security.sh trixie thinkpad-pilot-inventory thinkpad-pilot-security
+  artifacts:
+    when: always
+    paths:
+      - thinkpad-pilot-security/
+
+build:thinkpad-pilot-inventory:
+  extends: .xfce-security
+  stage: build
+  script:
+    - kas shell kas-xfce-thinkpad.yml -c 'bitbake cip-core-image-xfce'
+    - mkdir -p thinkpad-pilot-inventory
+    - |
+      prefix="build/tmp/deploy/images/x86-uefi/cip-core-image-xfce-cip-core-trixie-x86-uefi-thinkpad-pilot-cip37-broad-gpu-broad-wifi"
+      cp "${prefix}.dpkg_status" thinkpad-pilot-inventory/dpkg_status
+      cp "${prefix}.wic.manifest" thinkpad-pilot-inventory/manifest
+  artifacts:
+    paths:
+      - thinkpad-pilot-inventory/

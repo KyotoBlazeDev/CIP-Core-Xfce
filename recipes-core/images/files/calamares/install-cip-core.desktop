@@ -1,0 +1,8 @@
+[Desktop Entry]
+Type=Application
+Name=Install CIP-Core Xfce
+Exec=/usr/bin/install-cip-core
+TryExec=/usr/bin/calamares
+Icon=calamares
+Terminal=false
+Categories=System;
