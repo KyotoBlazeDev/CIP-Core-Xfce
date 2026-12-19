@@ -1007,8 +1007,14 @@ lavacli-container:
   rules:
     - if: '$CI_PIPELINE_SOURCE == "schedule" && $LAVACLI_CONTAINER'
 
-cve-checks:thinkpad-pilot:
+.thinkpad-security:
   extends: .xfce-security
+  rules:
+    - if: '$CI_PIPELINE_SOURCE == "push" && $CI_COMMIT_BRANCH == "backup-xfce-recipes"'
+    - !reference [.xfce-security, rules]
+
+cve-checks:thinkpad-pilot:
+  extends: .thinkpad-security
   stage: cve-check
   image: registry.gitlab.com/cip-project/cip-core/debian-cve-checker:build-latest
   needs:
@@ -1022,7 +1028,7 @@ cve-checks:thinkpad-pilot:
       - thinkpad-pilot-security/
 
 build:thinkpad-pilot-inventory:
-  extends: .xfce-security
+  extends: .thinkpad-security
   stage: build
   script:
     - kas shell kas-xfce-thinkpad.yml -c 'bitbake cip-core-image-xfce'
