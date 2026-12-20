@@ -14,9 +14,20 @@ desktop graphics and Wi-Fi profiles, first-boot enrollment, and recovery tools.
 Use a Linux build environment with Git and Docker or Podman. The recommended
 build uses Linux 6.12.120-cip37 with the broad GPU and Wi-Fi profiles.
 
-> **Security warning:** Membership in the `docker` group effectively grants
-> root-level privileges on the build host. Only grant it to trusted development
-> users.
+> [!WARNING]
+> The `--isar-privileged` build below gives build jobs root-level access on
+> the host. Access to the system Docker socket, including through membership
+> in the `docker` group, also grants root-level privileges. Run privileged
+> builds only with trusted source and container images on a dedicated build
+> host or disposable VM. Keep personal credentials and unrelated host
+> directories out of the build environment.
+> [Docker Engine security guidance](https://docs.docker.com/engine/security/)
+
+For rootless builds, use `KAS_CONTAINER_ENGINE=podman ./kas-container --isar-rootless build`
+with the same configuration files on a Linux host with kernel 6.7 or newer.
+Rootless builds still share the build host's kernel. Use a disposable VM to
+review untrusted changes.
+[kas container build documentation](https://kas.readthedocs.io/en/latest/userguide/kas-container.html)
 
 ```sh
 git clone https://github.com/KyotoBlazeDev/CIP-Core-Xfce.git
@@ -189,8 +200,22 @@ For changes and bug reports, see [Contributing](CONTRIBUTING.md). The
 [upstream Isar CIP-Core project](https://gitlab.com/cip-project/cip-core/isar-cip-core)
 maintains the generic image layer.
 
-## Security
-For upstream security, see [Security reporting](SECURITY.md) for more details. Also, if you suspect a security issue in the core of CIP-Core upstream, please report it to security@cip-project.org
+## Security and vulnerability disclosure
+
+- **CIP-Core Xfce changes.** Report suspected vulnerabilities privately using
+  the fork's GitLab issue tracker. Select **Turn on confidentiality** before
+  submitting. If that option is unavailable, keep the details private and ask
+  a maintainer for a private reporting channel.
+  [Open a confidential report](https://gitlab.com/KyotoBlazeDev/cip-core-xfce/-/issues/new)
+- **Upstream Isar CIP-Core.** Email [security@cip-project.org](mailto:security@cip-project.org)
+  and follow the guidance in the [upstream security policy](SECURITY.md).
+
+Include the affected image or component, the release or commit SHA, the impact
+and affected privileges, and enough detail for maintainers to verify the issue.
+Remove credentials and personal data from logs and attachments. Test only on
+systems you own or have permission to test. Keep vulnerability details out of
+public issues, merge requests, and discussions while coordinating disclosure
+with the maintainers.
 
 ## CIP Core Generic Profile demonstration and test images
 
