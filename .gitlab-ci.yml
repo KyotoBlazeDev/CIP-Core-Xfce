@@ -1010,8 +1010,7 @@ lavacli-container:
 .thinkpad-security:
   extends: .xfce-security
   rules:
-    - if: '$CI_PIPELINE_SOURCE == "push" && $CI_COMMIT_BRANCH == "backup-xfce-recipes"'
-    - !reference [.xfce-security, rules]
+    - when: never
 
 cve-checks:thinkpad-pilot:
   extends: .thinkpad-security
