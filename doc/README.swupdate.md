@@ -600,10 +600,11 @@ Follow the steps mentioned in the section [Building and testing the CIP Core ima
 - .swu file will be generated in the following folder build/tmp/deploy/images/bbb/
 - Create Non-RT and RT Kernel images as mentioned in the section
 
-Flash the BeagleBone Black RT kernel image into SDcard
+Flash the BeagleBone Black RT kernel image to the SD card using a whole-disk
+ID and confirm the destination after reviewing the erase warning.
 ```
-host$ dd if=build/tmp/deploy/images/bbb/cip-core-image-cip-core-trixie-bbb.wic \
-   of=/dev/<medium-device> bs=1M status=progress
+host$ sudo scripts/flash-image.py build/tmp/deploy/images/bbb/cip-core-image-cip-core-trixie-bbb.wic \
+   /dev/disk/by-id/DEVICE_ID
 ```
 
 After flashing the BBB RT kernel image into SD card, mount the SD card on host PC and copy .swu file from `tmp` folder to root partition like below.

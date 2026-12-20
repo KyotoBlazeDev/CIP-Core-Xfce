@@ -324,11 +324,11 @@ on the device.
 
 If the device supports built in EFI shell then the enrollment of keys can also be done by KeyTool.efi tool like below:
 
-Format the USB memory stick
+Use a FAT-formatted USB stick for the enrollment files. Identify the stick
+by model and serial before mounting its FAT partition.
 
 ```
-host$ sudo mkfs.vfat <usb device>
-host$ sudo mount -t vfat /dev/<usb device> /mnt/
+host$ sudo mount -t vfat /dev/disk/by-id/USB_PARTITION_ID /mnt/
 ```
 
 Copy the KeyTool.efi binary and self signed Secure Boot keys to USB stick

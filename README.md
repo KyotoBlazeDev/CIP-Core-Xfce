@@ -21,13 +21,19 @@ build uses Linux 6.12.120-cip37 with the broad GPU and Wi-Fi profiles.
 > builds only with trusted source and container images on a dedicated build
 > host or disposable VM. Keep personal credentials and unrelated host
 > directories out of the build environment.
-> [Docker Engine security guidance](https://docs.docker.com/engine/security/)
+> [Docker Engine security guidance](https://docs.docker.com/engine/security/) ·
+> [Docker group privileges](https://docs.docker.com/engine/install/linux-postinstall/#manage-docker-as-a-non-root-user)
 
-For rootless builds, use `KAS_CONTAINER_ENGINE=podman ./kas-container --isar-rootless build`
+Prefer rootless Podman with `KAS_CONTAINER_ENGINE=podman ./kas-container --isar-rootless build`
 with the same configuration files on a Linux host with kernel 6.7 or newer.
 Rootless builds still share the build host's kernel. Use a disposable VM to
 review untrusted changes.
 [kas container build documentation](https://kas.readthedocs.io/en/latest/userguide/kas-container.html)
+
+Read the runtime warning and type `PRIVILEGED` when prompted. For an approved
+non-interactive build, put `--authorize-privileged` before the subcommand on
+that invocation. The warning remains in the log. System Docker and custom
+runtime arguments also require authorization.
 
 ```sh
 git clone https://github.com/KyotoBlazeDev/CIP-Core-Xfce.git
@@ -262,16 +268,21 @@ security image for QEMU can be started like this:
 For using the Firmware TPM / UEFI key storage option with a virtual target
 (`kas/opt/ftpm-stmm.yml`), QEMU v10.2.0 or newer is required.
 
-Physical targets will generate ready-to-boot images under
-`build/tmp/deploy/images/`. To flash, e.g., the BeagleBone Black image to an SD
-card, run
+Physical targets generate bootable images under `build/tmp/deploy/images/`.
+Flashing a WIC or hybrid installer ISO overwrites the whole destination disk.
+Back up the destination, unmount its partitions, and use `lsblk -o
+NAME,TYPE,SIZE,MODEL,SERIAL,TRAN,MOUNTPOINTS` to identify it. Use its whole-disk
+`/dev/disk/by-id/` link, without a partition suffix. The writer checks that the
+destination is a USB or removable disk. Use a USB card reader if your SD
+reader does not expose a stable disk ID.
 
-    dd if=build/tmp/deploy/images/bbb/cip-core-image-cip-core-buster-bbb.wic \
-       of=/dev/<medium-device> bs=1M status=progress
+```sh
+sudo scripts/flash-image.py IMAGE.wic /dev/disk/by-id/DEVICE_ID
+```
 
-or via bmap-tools
-
-    bmaptool copy build/tmp/deploy/images/bbb/cip-core-image-cip-core-buster-bbb.wic /dev/<medium-device>
+Check the displayed model, serial, and size, then type the exact `DEVICE_ID`.
+Approved unattended jobs can pass `--confirm-device DEVICE_ID` explicitly.
+The writer still checks the destination and requires exclusive access.
 
 ### Xfce boot smoke test
 

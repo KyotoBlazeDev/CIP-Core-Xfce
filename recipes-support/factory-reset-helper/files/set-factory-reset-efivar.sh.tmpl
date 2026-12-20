@@ -10,8 +10,41 @@
 # SPDX-License-Identifier: MIT
 
 usage() {
-    echo "$0 --create|--delete"
+    echo "Usage: $0 --create [--confirm-reset] | --delete"
 }
+case "$#:$*" in
+    '1:-c'|'1:--create'|'2:-c --confirm-reset'|'2:--create --confirm-reset')
+        echo "WARNING: Factory reset will erase the configured data partitions on the next boot." >&2
+        if [ -r /usr/share/factory-reset/reset-env ]; then
+            (
+                . /usr/share/factory-reset/reset-env
+                printf 'Configured reset targets: %s\n' "$INITRAMFS_FACTORY_RESET_DEVICES" >&2
+            )
+        fi
+        if [ "$#" -eq 1 ]; then
+            if [ ! -t 0 ] || [ -n "${CI:-}" ]; then
+                echo "Non-interactive reset requires --create --confirm-reset." >&2
+                exit 1
+            fi
+            printf 'Type FACTORY RESET to schedule the reset: ' >&2
+            if ! IFS= read -r confirmation </dev/tty || [ "$confirmation" != "FACTORY RESET" ]; then
+                echo "Factory reset cancelled." >&2
+                exit 1
+            fi
+        fi
+        ;;
+    '1:-d'|'1:--delete')
+        ;;
+    '1:--help'|'1:-h')
+        usage
+        exit 0
+        ;;
+    *)
+        usage >&2
+        exit 2
+        ;;
+esac
+
 marker_file="/sys/firmware/efi/efivars/${FACTORY_RESET_MARKER}-${FACTORY_RESET_EFIVARS_GUID}"
 
 create_marker() {
@@ -29,9 +62,6 @@ delete_marker() {
     fi
 }
 
-if [ $# -eq 0 ]; then
-    usage
-fi
 
 if ! mountpoint -q /sys/firmware/efi/efivars; then
     if ! mount -t efivarfs none /sys/firmware/efi/efivars; then
@@ -40,20 +70,7 @@ if ! mountpoint -q /sys/firmware/efi/efivars; then
     fi
 fi
 
-while [ $# -gt 0 ]; do
-    case $1 in
-        -c|--create)
-            create_marker
-            shift
-            ;;
-        -d|--delete)
-            delete_marker
-            shift
-            ;;
-        -*)
-            echo "Unkown option '$1'"
-            usage
-            exit 1
-            ;;
-    esac
-done
+case "$1" in
+    -c|--create) create_marker ;;
+    -d|--delete) delete_marker ;;
+esac

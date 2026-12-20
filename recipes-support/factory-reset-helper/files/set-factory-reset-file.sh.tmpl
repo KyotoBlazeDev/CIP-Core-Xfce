@@ -10,8 +10,41 @@
 # SPDX-License-Identifier: MIT
 
 usage() {
-    echo "$0 --create|--delete"
+    echo "Usage: $0 --create [--confirm-reset] | --delete"
 }
+
+case "$#:$*" in
+    '1:-c'|'1:--create'|'2:-c --confirm-reset'|'2:--create --confirm-reset')
+        echo "WARNING: Factory reset will erase the configured data partitions on the next boot." >&2
+        if [ -r /usr/share/factory-reset/reset-env ]; then
+            (
+                . /usr/share/factory-reset/reset-env
+                printf 'Configured reset targets: %s\n' "$INITRAMFS_FACTORY_RESET_DEVICES" >&2
+            )
+        fi
+        if [ "$#" -eq 1 ]; then
+            if [ ! -t 0 ] || [ -n "${CI:-}" ]; then
+                echo "Non-interactive reset requires --create --confirm-reset." >&2
+                exit 1
+            fi
+            printf 'Type FACTORY RESET to schedule the reset: ' >&2
+            if ! IFS= read -r confirmation </dev/tty || [ "$confirmation" != "FACTORY RESET" ]; then
+                echo "Factory reset cancelled." >&2
+                exit 1
+            fi
+        fi
+        ;;
+    '1:-d'|'1:--delete')
+        ;;
+    '1:--help'|'1:-h')
+        usage
+        exit 0
+        ;;
+    *)
+        usage >&2
+        exit 2
+        ;;
+esac
 
 marker="$(basename "${FACTORY_RESET_MARKER}")"
 marker_storage_device="${FACTORY_RESET_MARKER_STORAGE_DEVICE}"
@@ -20,37 +53,26 @@ tmp_mnt=$(mktemp -d)
 if [ -n "$marker_storage_device" ]; then
     marker_mnt="$(findmnt  --first-only --output TARGET --noheadings "${marker_storage_device}")"
     if [ -z "$marker_mnt" ]; then
-        mount "${marker_storage_device}" "$tmp_mnt"
+        mount "${marker_storage_device}" "$tmp_mnt" || {
+            rmdir "$tmp_mnt"
+            exit 1
+        }
         marker_mnt="${tmp_mnt}"
     fi
 fi
 
-if [ $# -eq 0 ]; then
-    usage
-fi
 if [ -z "${marker_mnt}" ]; then
     marker_mnt=$(pwd)
 fi
 
-while [ $# -gt 0 ]; do
-    case $1 in
-        -c|--create)
-            touch "${marker_mnt}/${marker}"
-            shift
-            ;;
-        -d|--delete)
-            rm -f "${marker_mnt}/${marker}"
-            shift
-            ;;
-        -*)
-            echo "Unkown option '$1'"
-            usage
-            exit 1
-            ;;
-    esac
-done
+status=0
+case "$1" in
+    -c|--create) touch "${marker_mnt}/${marker}" || status=1 ;;
+    -d|--delete) rm -f "${marker_mnt}/${marker}" || status=1 ;;
+esac
 
 if mountpoint -q "$tmp_mnt"; then
-    umount "$tmp_mnt"
+    umount "$tmp_mnt" || exit 1
 fi
 rmdir "$tmp_mnt"
+exit "$status"

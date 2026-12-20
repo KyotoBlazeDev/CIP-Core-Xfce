@@ -95,6 +95,10 @@ script uses `grub-efi-amd64-bin`, `efibootmgr`, `util-linux`, `fdisk`,
 sudo bash scripts/install-xfce-partition.sh IMAGE.wic LINUX_PARTITION WINDOWS_ESP
 ```
 
+For approved unattended installation, append `--confirm-partuuid PARTUUID`
+using the exact Linux partition ID verified for this run. The installer still
+checks that the partition is blank and idle and validates the Windows ESP.
+
 The installer creates a new ext4 filesystem, copies the CIP-Core root, and
 adds `EFI/CIP-Core-Xfce/grubx64.efi` to the existing Windows EFI partition.
 It registers **CIP-Core Xfce** in firmware. The firmware may put it first in

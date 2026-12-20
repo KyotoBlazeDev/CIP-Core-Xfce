@@ -12,7 +12,12 @@ IMAGE_INSTALL += "factory-reset-helper"
 
 ## Technical details
 
-By executing `set-factory-reset.sh --create`, a marker is stored as an EFI variable or on disk (default `/dev/disk/by-partlabel/var`).
+Run `set-factory-reset.sh --create` and type `FACTORY RESET` when prompted.
+This stores a marker as an EFI variable or on disk (default
+`/dev/disk/by-partlabel/var`). The next boot erases the configured data
+partitions. For an approved unattended reset on the intended system, use
+`set-factory-reset.sh --create --confirm-reset`. To cancel before reboot, run
+`set-factory-reset.sh --delete`.
 The marker on disk is intended for devices which do not provide the facilities to set EFI variables.
 The initramfs reads this marker and formats the hard-drives provided by the variable `INITRAMFS_FACTORY_RESET_DEVICES`.
 The initramfs-hook will try to detect the previous used file system and will format the partition with the detected type.

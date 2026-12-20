@@ -16,8 +16,10 @@ cip-core-image-xfce-cip-core-trixie-x86-uefi-thinkpad-pilot-cip37-broad-gpu-broa
 Keep the matching WIC manifest, bmap, SPDX and CycloneDX files, and record
 the layer and Isar revisions and WIC SHA-256 in the pilot handoff.
 
-The WIC overwrites the entire target disk. Boot it from a dedicated USB drive
-first and use a spare SSD for internal installation. Verify the exact image
+The WIC overwrites the entire target disk. Use the
+[confirmed removable-media writer](../README.md#running-target-images) for
+the WIC or hybrid installer ISO. Boot from a dedicated USB drive first and
+use a spare SSD for internal installation. Verify the exact image
 size and the target's 512-byte logical-sector layout. The stock layout uses
 unencrypted ext4 and leaves the rest of a larger SSD unallocated. Validate
 GPT relocation and root expansion before measuring space after updates.
@@ -52,7 +54,8 @@ Boot the ISO in x86-64 UEFI mode under a firmware policy that permits the
 pilot’s unsigned boot chain. Open **Install CIP-Core Xfce** from the live
 desktop’s System menu. Calamares creates the installed administrator account
 and writes a new partition layout and bootloader if you select **Erase disk**.
-Review the selected disk and the complete operation list before committing.
+Review the selected disk and the complete operation list on the Summary
+page. Accept the final Calamares confirmation only after verifying the disk.
 After installation, the firmware entry is **CIP-Core_Xfce** and the GRUB
 menu uses **CIP-Core Xfce GNU/Linux**.
 For QEMU testing, use a blank NVMe disk of at least 24 GiB and remove the ISO

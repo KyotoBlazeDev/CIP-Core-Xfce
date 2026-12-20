@@ -51,6 +51,29 @@ Contribution Checklist
 - send reminder if nothing happened after about a week
 
 
+Operator security requirements
+------------------------------
+
+- Show the security warning before a build starts with host privileges or
+  custom container runtime options. Explain the root-level access granted by
+  the system Docker daemon socket and `docker` group. Prefer rootless Podman
+  for supported Isar builds and explain that the host kernel is still shared.
+  [Docker Engine security](https://docs.docker.com/engine/security/) ·
+  [kas container builds](https://kas.readthedocs.io/en/latest/userguide/kas-container.html)
+- Warn before a disk is written, formatted, or reset. Identify what will be
+  erased and require explicit confirmation. Preserve installer checks for
+  mounted and in-use devices, partition identity, and the Calamares final
+  confirmation. Revalidate the target after confirmation where the write
+  takes place in the same invocation.
+- Keep automated authorization explicit and scoped to the invocation. For
+  storage writes, tie authorization to the verified device or partition.
+  A CI environment, elevated privileges, and missing terminal input do not
+  grant authorization. Keep warnings visible in unattended logs.
+- Add regression coverage for authorization, refusal, and existing storage
+  protections when changing these paths. Run
+  `python3 tests/test-operator-safeguards.py` before submitting a change.
+  Use disposable disks for integration tests that perform actual writes.
+
 Developer's Certificate of Origin 1.1
 -------------------------------------
 

@@ -70,6 +70,7 @@ usage()
 	            "To force the use\n"
 	printf "%b" "\t\t\tof run0 over sudo, set KAS_SUDO_CMD=run0.\n"
 	printf "%b" "--isar-rootless\t\tRun an Isar build in rootless mode.\n"
+	printf "%b" "--authorize-privileged\tExplicitly authorize host-privileged execution for this invocation.\n"
 	printf "%b" "--kvm\t\tPass /dev/kvm into the container (for runqemu/testimage KVM\n" \
 			"acceleration) and grant the build user access to it."
 	printf "%b" "--runtime-args\t\tAdditional arguments to pass to the " \
@@ -111,6 +112,33 @@ fatal_error()
 warning()
 {
 	echo "${KAS_CONTAINER_SELF_NAME}: Warning: $*" >&2
+}
+
+check_build_security()
+{
+	if [ "${BUILD_SYSTEM}" = "isar" ] ||
+	   [ "${BUILD_SYSTEM}" = "isar-privileged" ] ||
+	   [ -n "${KAS_EXTRA_RUNTIME_ARGS}" ] ||
+	   [ "$(id -u)" -eq 0 ] ||
+	   { [ "${KAS_CONTAINER_ENGINE}" = docker ] && [ "${KAS_DOCKER_ROOTLESS}" != 1 ]; } ||
+	   { [ "${KAS_CONTAINER_ENGINE}" = podman ] && [ "${KAS_PODMAN_ROOTLESS}" != true ]; }; then
+		warning "This invocation uses host privileges or a runtime configuration that can grant them."
+		warning "Access to the system Docker daemon socket, including via the docker group, grants root-level control of the daemon host."
+		warning "Run only trusted build code and images on a dedicated build host or disposable VM."
+		warning "Prefer rootless Podman with --isar-rootless where supported. Rootless containers still share the host kernel."
+		if [ "${AUTHORIZE_PRIVILEGED}" = 1 ]; then
+			warning "Host-privileged execution authorized by --authorize-privileged."
+			return
+		fi
+		[ -t 0 ] && [ -z "${CI}" ] ||
+			fatal_error "Non-interactive privileged execution requires --authorize-privileged."
+		printf 'Type PRIVILEGED to continue: ' >&2
+		IFS= read -r confirmation </dev/tty &&
+			[ "${confirmation}" = PRIVILEGED ] ||
+			fatal_error "Privileged execution cancelled."
+	elif [ "${BUILD_SYSTEM}" = "isar-rootless" ]; then
+		warning "Rootless containers still share the host kernel. Prefer rootless Podman where supported."
+	fi
 }
 
 debug(){
@@ -330,6 +358,7 @@ set_container_image_var()
 # parse kas-container options, leave build system empty to distinguish between
 # explicitly set via flag and implicitly via config.
 BUILD_SYSTEM=""
+AUTHORIZE_PRIVILEGED=0
 KAS_OPTIONS_DIRECT=""
 KAS_EXTRA_RUNTIME_ARGS=""
 while [ $# -gt 0 ]; do
@@ -344,6 +373,10 @@ while [ $# -gt 0 ]; do
 		;;
 	--isar-rootless)
 		BUILD_SYSTEM="isar-rootless"
+		shift 1
+		;;
+	--authorize-privileged)
+		AUTHORIZE_PRIVILEGED=1
 		shift 1
 		;;
 	--kvm)
@@ -566,22 +599,30 @@ if [ -z "${KAS_CONTAINER_ENGINE}" ]; then
 fi
 
 KAS_DOCKER_ROOTLESS=0
+KAS_PODMAN_ROOTLESS=false
 case "${KAS_CONTAINER_ENGINE}" in
 docker)
 	KAS_CONTAINER_COMMAND="docker"
 	enable_unpriv_userns_docker
-	if [ "$(docker context show)" = "rootless" ]; then
+	if docker_security=$(docker info --format '{{range .SecurityOptions}}{{println .}}{{end}}' 2>/dev/null) &&
+	   printf '%s\n' "${docker_security}" | grep -q '^name=rootless\(,\|$\)'; then
 		KAS_DOCKER_ROOTLESS=1
 	fi
 	;;
 podman)
 	KAS_CONTAINER_COMMAND="podman"
 	KAS_RUNTIME_ARGS="${KAS_RUNTIME_ARGS} --security-opt label=disable"
+	if [ "${BUILD_SYSTEM}" != "isar" ] && [ "${BUILD_SYSTEM}" != "isar-privileged" ]; then
+		KAS_PODMAN_ROOTLESS=$(podman info --format '{{.Host.Security.Rootless}}' 2>/dev/null) ||
+			KAS_PODMAN_ROOTLESS=false
+	fi
 	;;
 *)
 	fatal_error "unknown container engine '${KAS_CONTAINER_ENGINE}'"
 	;;
 esac
+
+check_build_security
 
 if [ "${BUILD_SYSTEM}" = "isar" ] || [ "${BUILD_SYSTEM}" = "isar-privileged" ]; then
 	enable_isar_mode
@@ -609,8 +650,8 @@ KAS_REPO_MOUNT_OPT="${KAS_REPO_MOUNT_OPT:-${KAS_REPO_MOUNT_OPT_DEFAULT}}"
 
 if [ "$(id -u)" -eq 0 ] && [ "${KAS_ALLOW_ROOT}" != "yes" ] ; then
 	fatal_error "Running as root - may break certain recipes." \
-	            "Better give a regular user docker access. Set" \
-	            "KAS_ALLOW_ROOT=yes to override."
+	            "Prefer rootless Podman as a regular user." \
+	            "Set KAS_ALLOW_ROOT=yes to override the root-user check."
 fi
 
 if [ "${KAS_DOCKER_ROOTLESS}" = "1" ]; then
@@ -749,7 +790,7 @@ if [ -f "${REGISTRY_AUTH_FILE}" ]; then
 		-e REGISTRY_AUTH_FILE="/var/kas/userdata/.docker/config.json"
 fi
 
-if [ -t 1 ]; then
+if [ -t 0 ] && [ -t 1 ] && [ -z "${CI}" ]; then
 	set -- "$@" -t -i
 fi
 

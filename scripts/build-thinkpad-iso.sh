@@ -16,6 +16,8 @@ for tool in sfdisk python3 losetup mount umount mksquashfs grub-mkrescue xorriso
     command -v "$tool" >/dev/null || { echo "Missing tool: $tool" >&2; exit 1; }
 done
 
+printf '%s\n' 'WARNING: ISO assembly uses host loop-device and mount privileges. Use only a trusted WIC on a dedicated build host or disposable VM.' >&2
+
 work=$(mktemp -d -- "$(dirname "$output")/.thinkpad-iso.XXXXXXXX")
 loop=
 cleanup() {

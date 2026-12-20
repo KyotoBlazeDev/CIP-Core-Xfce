@@ -10,8 +10,13 @@ die() {
 }
 
 if [[ ${1:-} == --help && $# == 1 ]]; then
-    printf '%s\n' 'Usage: sudo install-xfce-partition.sh IMAGE.wic LINUX_PARTITION WINDOWS_ESP'
+    printf '%s\n' 'Usage: sudo install-xfce-partition.sh IMAGE.wic LINUX_PARTITION WINDOWS_ESP [--confirm-partuuid PARTUUID]'
     exit 0
+fi
+authorized_partuuid=
+if [[ $# == 5 && $4 == --confirm-partuuid && -n $5 ]]; then
+    authorized_partuuid=$5
+    set -- "$1" "$2" "$3"
 fi
 [[ $# == 3 ]] || die "See --help for usage."
 [[ $EUID == 0 && $(uname -m) == x86_64 ]] || die "Run as root on x86-64."
@@ -128,11 +133,15 @@ mount -t vfat -o ro,nodev,nosuid,noexec "$esp" "$work/esp"
 check_windows_esp
 umount "$work/esp"
 
-printf 'Image: %s\nLinux partition to format: %s (%s)\nWindows EFI partition: %s (%s)\n' \
-    "$image" "$target" "$target_id" "$esp" "$esp_id"
-printf 'A CIP-Core firmware boot entry will be added and may become the default.\n'
-read -r -p "Type the Linux partition PARTUUID to install: " confirmation </dev/tty
-[[ $confirmation == "$target_id" ]] || die "Installation cancelled."
+printf 'WARNING: Formatting will destroy data on %s (%s).\nImage: %s\nWindows EFI partition to update: %s (%s)\n' \
+    "$target" "$target_id" "$image" "$esp" "$esp_id" >&2
+printf 'A CIP-Core firmware boot entry will be added and may become the default.\n' >&2
+if [[ -z $authorized_partuuid ]]; then
+    [[ -t 0 && -z ${CI:-} ]] || die "Non-interactive installation requires --confirm-partuuid PARTUUID."
+    printf 'Type the Linux partition PARTUUID to install: ' >&2
+    read -r authorized_partuuid </dev/tty || die "Installation cancelled."
+fi
+[[ $authorized_partuuid == "$target_id" ]] || die "Installation cancelled: PARTUUID did not match."
 check_destination
 
 root_uuid=$(cat /proc/sys/kernel/random/uuid)
