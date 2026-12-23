@@ -7,4 +7,4 @@
 
 require linux-cip-release.inc
 
-SRC_URI[sha256sum] = "ccd4efa9830142f8f9d094ca610f767f39b6b7aaf790ed0565f2f09dcab3911e"
+SRC_URI[sha256sum] = "f276af263f00f06c15d0b98c445e17352688413e3665db524671c1d99f178f01"
