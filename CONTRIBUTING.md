@@ -51,6 +51,39 @@ Contribution Checklist
 - send reminder if nothing happened after about a week
 
 
+AI-assisted contributions
+-------------------------
+
+Use of AI assistants, including large language models (LLMs), is entirely
+optional. The same contribution requirements apply regardless of the tool
+or model used.
+
+- The human submitter is accountable for the entire contribution. Review
+  and understand all changes, run tests appropriate to the change, and
+  describe the checks performed and any gaps in verification.
+- Verify the origin of any incorporated material and your right to submit
+  it under the applicable license. Follow the [project licensing rules](README.md#license),
+  retain required notices and attributions, and add required copyright
+  headers to new files. Resolve any uncertainty about licensing before
+  submitting the material.
+- The human submitter must personally certify the DCO below and add their
+  own `Signed-off-by` trailer. AI assistants must never certify the DCO or
+  add a sign-off on a contributor's behalf.
+- Disclose substantial AI-generated material in the patch description or
+  cover letter. Identify the affected parts and briefly describe the
+  assistance. Routine spelling, formatting, and trivial completions do
+  not require disclosure.
+- Protect sensitive personal information, credentials, and confidential
+  data. Keep them out of prompts, uploads, logs, and disclosures. Share
+  only the minimum authorized context and redact sensitive details.
+- Require explicit authorization before performing destructive operations
+  such as deleting data, discarding someone else's work, or formatting a
+  device. Follow the [operator security requirements](#operator-security-requirements)
+  and the repository's [external access safeguards](AGENTS.md#respect-external-access-restrictions).
+
+The Linux kernel's guidance informed this project's policy and is provided
+for reference. [AI Coding Assistants](https://docs.kernel.org/process/coding-assistants.html)
+
 Operator security requirements
 ------------------------------
 
