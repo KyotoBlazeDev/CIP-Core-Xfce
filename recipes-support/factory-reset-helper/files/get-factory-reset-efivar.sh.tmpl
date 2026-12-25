@@ -9,32 +9,27 @@
 #
 # SPDX-License-Identifier: MIT
 
-while [ $# -gt 0 ]; do
-    case $1 in
-        -d|--delete)
-            DELETE_MARKER=true
-            shift
-            ;;
-        -*)
-            echo "Unkown option '$1'"
-            usage
-            exit 1
-            ;;
-    esac
-done
+delete_marker=false
+case "$#" in
+    0) ;;
+    1)
+        case "$1" in
+            -d|--delete) delete_marker=true ;;
+            *) echo "Usage: $0 [--delete]" >&2; exit 2 ;;
+        esac
+        ;;
+    *) echo "Usage: $0 [--delete]" >&2; exit 2 ;;
+esac
 
 marker_file="/sys/firmware/efi/efivars/${FACTORY_RESET_MARKER}-${FACTORY_RESET_EFIVARS_GUID}"
 
 if ! mountpoint -q /sys/firmware/efi/efivars; then
-    if ! mount -t efivarfs none /sys/firmware/efi/efivars; then
-        echo "Could not mount efivarfs"
-        exit 1
-    fi
+    mount -t efivarfs none /sys/firmware/efi/efivars || exit 1
 fi
+
 if [ -e "$marker_file" ]; then
-    echo "factory-reset was triggered"
-    if [ "$DELETE_MARKER" = "true" ]; then
-        chattr -i "$marker_file"
-        rm "$marker_file"
+    if [ "$delete_marker" = true ]; then
+        chattr -i "$marker_file" && rm "$marker_file" || exit 1
     fi
+    echo "factory-reset was triggered"
 fi

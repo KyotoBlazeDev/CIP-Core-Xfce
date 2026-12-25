@@ -58,8 +58,9 @@ Review the selected disk and the complete operation list on the Summary
 page. Accept the final Calamares confirmation only after verifying the disk.
 After installation, the firmware entry is **CIP-Core_Xfce** and the GRUB
 menu uses **CIP-Core Xfce GNU/Linux**.
-For QEMU testing, use a blank NVMe disk of at least 24 GiB and remove the ISO
-before booting the installed system.
+For QEMU testing, use UEFI firmware, virtio graphics (`-vga virtio`), and a
+blank NVMe disk of at least 24 GiB. Remove the ISO before booting the installed
+system.
 
 ## Model qualification
 

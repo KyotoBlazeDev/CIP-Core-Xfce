@@ -50,14 +50,14 @@ RDEPENDS = "factory-reset-helper \
 DEBIAN_DEPENDS .= ", coreutils, util-linux, e2fsprogs, awk, \
                     factory-reset-helper, findutils, initramfs-cip-functions"
 DEBIAN_DEPENDS:append:encrypt-partitions = ", tpm2-tools"
-HOOK_COPY_EXECS = "mountpoint findmnt mktemp basename dd \
+HOOK_COPY_EXECS = "mountpoint findmnt mktemp basename dd readlink rmdir \
                    mke2fs awk blkid rm get-factory-reset.sh \
                    chattr grep find blockdev seq"
 HOOK_COPY_EXECS:append:encrypt-partitions = " tpm2_clear"
 
 OVERRIDES .= "${@':btrfs-support' if 'btrfs' in d.getVar('INITRAMFS_FACTORY_RESET_FSTYPES') else ''}"
 DEBIAN_DEPENDS:append:btrfs-support = ", btrfs-progs"
-HOOK_COPY_EXECS:append:btrfs-support = " mkdir rmdir mkfs.btrfs"
+HOOK_COPY_EXECS:append:btrfs-support = " mkdir mkfs.btrfs"
 
 HOOK_ADD_MODULES = "efivarfs"
 

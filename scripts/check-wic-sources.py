@@ -26,15 +26,18 @@ def complete_source(path, checksums):
     if not checksums:
         return False
     for entry in checksums:
-        digest, size, name = entry.split()
-        if Path(name).name != name:
-            return False
-        payload = path.parent / name
-        if not payload.is_file() or payload.stat().st_size != int(size):
-            return False
-        with payload.open("rb") as stream:
-            if hashlib.file_digest(stream, "sha256").hexdigest() != digest:
+        try:
+            digest, size, name = entry.split()
+            if Path(name).name != name:
                 return False
+            payload = path.parent / name
+            if not payload.is_file() or payload.stat().st_size != int(size):
+                return False
+            with payload.open("rb") as stream:
+                if hashlib.file_digest(stream, "sha256").hexdigest() != digest:
+                    return False
+        except (OSError, ValueError):
+            return False
     return True
 
 
@@ -45,17 +48,25 @@ def main():
     args = parser.parse_args()
 
     required = set()
-    for line in args.manifest.read_text().splitlines():
-        source, version, _, _ = line.split("|")
-        required.add((source, version))
+    try:
+        for number, line in enumerate(args.manifest.read_text().splitlines(), 1):
+            fields = line.split("|")
+            if len(fields) != 4 or not all(fields):
+                parser.error(f"invalid manifest entry on line {number}")
+            required.add((fields[0], fields[1]))
+    except (OSError, UnicodeError) as error:
+        parser.error(f"cannot read manifest: {error}")
     if not required:
         parser.error("the manifest is empty")
 
     verified = set()
     for directory in args.source_dirs:
         for path in directory.rglob("*.dsc"):
-            fields = source_descriptor(path)
-            pair = (fields["Source"][0], fields["Version"][0])
+            try:
+                fields = source_descriptor(path)
+                pair = (fields["Source"][0], fields["Version"][0])
+            except (OSError, UnicodeError, KeyError, IndexError):
+                continue
             if pair in required and pair not in verified and complete_source(
                 path, fields.get("Checksums-Sha256", [])
             ):

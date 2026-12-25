@@ -15,23 +15,26 @@
 
 check_partitions()
 {
-    found=0
-    for partition in ${INITRAMFS_FACTORY_RESET_DEVICES}; do
-        if blkid | grep -q "$(basename "$partition")"; then
-            found=$((found + 1))
-        fi
+    [ -n "$target_devices" ] || return 1
+    for partition in $target_devices; do
+        [ -b "$partition" ] || return 1
     done
-    if [ "$found" -eq "$(awk -v var="${INITRAMFS_FACTORY_RESET_DEVICES}" 'BEGIN{n=split(var,a," "); print n}')" ]; then
-        return 0
-    fi
-    return 1
 }
 
 target_devices="${INITRAMFS_FACTORY_RESET_DEVICES}"
 
 wait_30sec_for_condition check_partitions
+if ! check_partitions; then
+    log_warning_msg "Factory reset targets are unavailable; any pending reset was left intact."
+    exit 0
+fi
 
-if /usr/sbin/get-factory-reset.sh --delete | grep -q "factory-reset"; then
+if ! reset_status=$(/usr/sbin/get-factory-reset.sh --delete); then
+    log_warning_msg "Could not consume the factory reset request; no devices were reset."
+    exit 0
+fi
+
+if [ "$reset_status" = "factory-reset was triggered" ]; then
     log_begin_msg "Factory Reset"
     # service watchdog in the background during lengthy disk wiping
     start_watchdog "${WATCHDOG_DEV}" "${SETUP_TIMEOUT}"
@@ -54,14 +57,19 @@ if /usr/sbin/get-factory-reset.sh --delete | grep -q "factory-reset"; then
 
         if [ "$fs_type" = "luks" ]; then
             if [ "${INITRAMFS_FACTORY_RESET_CLEAR_TPM_BOOL}" = "1" ]; then
-                # after this the data on the encrypted partition
-                # is inaccessible
-                tpm2_clear
-                # with encryption the original fs_type is hidden
-                # use a variable from the reset-env to set it
+                # The original filesystem is hidden by encryption.
                 fs_type="$INITRAMFS_FACTORY_RESET_LUKS_FORMAT_TYPE"
             else
-                target_device=$(find /dev/mapper -iname "*$label")
+                # Use the mapping backed by this partition, not a matching label.
+                backing_device=$(readlink -f "$target_device") || continue
+                set -- /sys/class/block/"${backing_device##*/}"/holders/*/dm/name
+                if [ "$#" -ne 1 ] || [ ! -r "$1" ] ||
+                   ! IFS= read -r mapping_name < "$1" ||
+                   [ ! -b "/dev/mapper/$mapping_name" ]; then
+                    log_warning_msg "No unique active mapping for $target_device; skipping it"
+                    continue
+                fi
+                target_device="/dev/mapper/$mapping_name"
                 fs_type=$(get_fstype "${target_device}")
                 log_success_msg "luks device detected use $target_device"
                 wipedisk="true"
@@ -70,31 +78,55 @@ if /usr/sbin/get-factory-reset.sh --delete | grep -q "factory-reset"; then
             wipedisk="true"
         fi
 
+        case "$fs_type" in
+            ext[234]) formatter=/sbin/mke2fs ;;
+            btrfs) formatter=/sbin/mkfs.btrfs ;;
+            *)
+                log_warning_msg "Unrecognized filesystem type $fs_type on $target_device; skipping it"
+                continue
+                ;;
+        esac
+        if [ ! -x "$formatter" ]; then
+            log_warning_msg "Formatter $formatter is unavailable; skipping $target_device"
+            continue
+        fi
+
         if [ "${wipedisk}" = "true" ]; then
             log_begin_msg "Clear device $target_device"
-            device_size=$(blockdev --getsz "${target_device}")
+            if ! device_size=$(blockdev --getsz "$target_device") || [ "$device_size" -le 0 ]; then
+                log_warning_msg "Cannot determine the size of $target_device; skipping it"
+                continue
+            fi
             count_1m=$(( device_size / 2048 ))
             rem_sectors=$(( device_size % 2048 ))
             if ! dd if=/dev/zero of="${target_device}" bs=1M \
                     count="${count_1m}" status=progress conv=fsync; then
                 log_warning_msg "Could not clear partition $target_device"
+                continue
             fi
-            if ! dd if=/dev/zero of="${target_device}" bs=512 \
+            if [ "$rem_sectors" -gt 0 ] && ! dd if=/dev/zero of="${target_device}" bs=512 \
                     seek=$(( count_1m * 2048 )) count="${rem_sectors}" conv=fsync; then
                 log_warning_msg "Could not clear remaining sectors on $target_device"
+                continue
             fi
             log_end_msg "Finished clearing device $target_device"
+        elif ! tpm2_clear; then
+            log_warning_msg "Could not clear the TPM; skipping $target_device"
+            continue
         fi
 
         case ${fs_type} in
-            ext*)
-                /sbin/mke2fs -L "${label}" -F -t ext4 "${target_device}"
+            ext[234])
+                "$formatter" -L "${label}" -F -t ext4 "${target_device}" || {
+                    log_warning_msg "Could not format $target_device"
+                    continue
+                }
                 ;;
             btrfs)
-                /sbin/mkfs.btrfs -L "${label}" --force "${target_device}"
-                ;;
-            *)
-                log_warning_msg "Unrecognized filesystem type ${fs_type} - could not format"
+                "$formatter" -L "${label}" --force "${target_device}" || {
+                    log_warning_msg "Could not format $target_device"
+                    continue
+                }
                 ;;
         esac
         log_end_msg "Reset device: $target_device"

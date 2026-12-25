@@ -19,7 +19,7 @@ FACTORY_RESET_TYPE = "file"
 DEBIAN_DEPENDS .= ", coreutils, util-linux, e2fsprogs, bsdextrautils"
 
 python do_check_compatibility() {
-    if "encrypt-partitions" in d.getVar('OVERRIDES'):
-        bb.error("This recipe is incompatible with encrypt-partitions")
+    if "encrypt-partitions" in d.getVar('OVERRIDES').split(':'):
+        bb.fatal("This recipe is incompatible with encrypt-partitions")
 }
 addtask check_compatibility after do_fetch before do_install

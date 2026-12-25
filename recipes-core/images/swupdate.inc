@@ -16,7 +16,7 @@ SWUPDATE_BOOTLOADER ??= "efibootguard"
 python __anonymous() {
     bootloader = d.getVar("SWUPDATE_BOOTLOADER")
     if not bootloader in ["efibootguard"]:
-        bb.error(f"swupdate: SWUPDATE_BOOTLOADER set to incompatible value: '{bootloader}'")
+        bb.fatal(f"swupdate: SWUPDATE_BOOTLOADER set to incompatible value: '{bootloader}'")
 }
 
 include recipes-core/images/swupdate-${SWUPDATE_BOOTLOADER}.inc

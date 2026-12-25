@@ -1,4 +1,8 @@
 # SPDX-License-Identifier: MIT
+# Isar restores the cached rootfs over the existing tree. Keep the live
+# installer separate from the desktop variant so stale files cannot carry over.
+WORKDIR:append = "-calamares"
+STAMP:append = "-calamares"
 IMAGE_FULLNAME:append = "-calamares-live"
 # Calamares links libpwquality; Isar does not install its recommended dictionary.
 IMAGE_PREINSTALL += "cracklib-runtime wamerican"
