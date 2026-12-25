@@ -40,6 +40,11 @@ read -r offset limit <<< "$range"
 loop=$(losetup --find --show --read-only --offset "$offset" --sizelimit "$limit" -- "$image")
 mount -t ext4 -o ro,noload,nodev,nosuid,noexec -- "$loop" "$work/root"
 [[ -f "$work/root/etc/calamares/settings.conf" && -f "$work/root/usr/bin/calamares" ]]
+if [[ -e "$work/root/var/lib/cip-core/first-user-pending" ]] ||
+   [[ ! -f "$work/root/usr/lib/live/config/0025-cip-live-account" ]]; then
+    echo "The WIC does not have a clean Calamares live root filesystem." >&2
+    exit 1
+fi
 kernels=("$work/root"/boot/vmlinuz-*)
 [[ ${#kernels[@]} -eq 1 && -f "${kernels[0]}" ]]
 release=${kernels[0]##*/vmlinuz-}

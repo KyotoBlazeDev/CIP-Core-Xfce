@@ -79,7 +79,11 @@ elif [ -f "${BASE_PATH}.wic" ]; then
 		fi
 	done
 	echo "Compressing $BASE_FILENAME.wic..."
-	zstd -k -T0 "${BASE_PATH}.wic"
+	compressed=$(mktemp "${BASE_PATH}.wic.zst.XXXXXXXX")
+	trap 'rm -f -- "$compressed"' EXIT
+	zstd -T0 -c "${BASE_PATH}.wic" > "$compressed"
+	mv -fT -- "$compressed" "${BASE_PATH}.wic.zst"
+	trap - EXIT
 	echo "Uploading artifacts..."
 	aws s3 cp --no-progress --acl public-read "${BASE_PATH}.wic.zst" "${S3_TARGET}"
 	aws s3 cp --no-progress --acl public-read "${BASE_PATH}.wic.bmap" "${S3_TARGET}"

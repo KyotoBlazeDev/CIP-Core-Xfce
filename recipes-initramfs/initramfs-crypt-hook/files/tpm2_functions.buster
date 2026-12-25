@@ -17,8 +17,9 @@ tpm2_check_device() {
 tpm2_key_get() {
 	# key persistence not supported with buster
 	key_file="$1"
-	pwgen -s -1 32 > $key_file
+	pwgen -s -1 32 > "$key_file"
 }
 
 tpm2_key_del() {
+	: # Buster has no persistent key to delete.
 }

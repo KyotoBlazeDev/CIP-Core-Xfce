@@ -49,16 +49,16 @@ marker_file="/sys/firmware/efi/efivars/${FACTORY_RESET_MARKER}-${FACTORY_RESET_E
 
 create_marker() {
     if [ ! -e "$marker_file" ]; then
-        tmpfile=$(mktemp)
-        echo "FactoryReset" > "$tmpfile"
-        efivar --write --name="${FACTORY_RESET_EFIVARS_GUID}-${FACTORY_RESET_MARKER}" --attributes=7 -f "$tmpfile"
+        tmpfile=$(mktemp) || return 1
+        trap 'rm -f -- "$tmpfile"' EXIT
+        echo "FactoryReset" > "$tmpfile" &&
+            efivar --write --name="${FACTORY_RESET_EFIVARS_GUID}-${FACTORY_RESET_MARKER}" --attributes=7 -f "$tmpfile"
     fi
 }
 
 delete_marker() {
     if [ -e "$marker_file" ]; then
-        chattr -i "$marker_file"
-        rm "$marker_file"
+        chattr -i "$marker_file" && rm "$marker_file"
     fi
 }
 
