@@ -12,7 +12,7 @@ desktop graphics and Wi-Fi profiles, first-boot enrollment, and recovery tools.
 ## Build the Trixie Xfce image
 
 Use a Linux build environment with Git and Docker or Podman. The recommended
-build uses Linux 6.12.120-cip37 with the broad GPU and Wi-Fi profiles.
+build uses Linux 6.12.122-cip38 with the broad GPU and Wi-Fi profiles.
 
 > [!WARNING]
 > The `--isar-privileged` build below gives build jobs root-level access on
@@ -39,11 +39,11 @@ runtime arguments also require authorization.
 git clone https://github.com/KyotoBlazeDev/CIP-Core-Xfce.git
 cd CIP-Core-Xfce
 ./kas-container --isar-privileged build \
-  kas-cip.yml:kas/board/x86-uefi.yml:kas-xfce-broad-gpu.yml:kas-xfce-broad-wifi.yml:kas-xfce-cip37.yml
+  kas-cip.yml:kas/board/x86-uefi.yml:kas-xfce-broad-gpu.yml:kas-xfce-broad-wifi.yml:kas-xfce-cip38.yml
 ```
 
 To build the previous baseline with Linux 6.12.111-cip32, replace
-`kas-xfce-cip37.yml` with `kas-xfce-cip32.yml` in the command above.
+`kas-xfce-cip38.yml` with `kas-xfce-cip32.yml` in the command above.
 
 The build writes its artifacts to `build/tmp/deploy/images/x86-uefi/`.
 
@@ -69,7 +69,7 @@ The image filename includes the default locale, such as `id_ID.UTF-8`.
 
 ```sh
 ./kas-container --isar-privileged build \
-  kas-cip.yml:kas/board/x86-uefi.yml:kas-xfce-broad-gpu.yml:kas-xfce-broad-wifi.yml:kas-xfce-cip37.yml:kas-xfce-language.yml
+  kas-cip.yml:kas/board/x86-uefi.yml:kas-xfce-broad-gpu.yml:kas-xfce-broad-wifi.yml:kas-xfce-cip38.yml:kas-xfce-language.yml
 ```
 
 To choose a different language, use its UTF-8 entry from Debian's

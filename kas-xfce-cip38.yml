@@ -5,6 +5,6 @@ header:
     - kas/opt/6.12.yml
 
 local_conf_header:
-  xfce_cip37: |
-    PREFERRED_VERSION_linux-cip = "6.12.120-cip37"
-    IMAGE_FULLNAME:append = "-cip37"
+  xfce_cip38: |
+    PREFERRED_VERSION_linux-cip = "6.12.122-cip38"
+    IMAGE_FULLNAME:append = "-cip38"

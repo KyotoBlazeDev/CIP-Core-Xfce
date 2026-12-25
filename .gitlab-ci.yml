@@ -1038,7 +1038,7 @@ build:thinkpad-pilot-inventory:
     - kas shell kas-xfce-thinkpad.yml -c 'bitbake cip-core-image-xfce'
     - mkdir -p thinkpad-pilot-inventory
     - |
-      prefix="build/tmp/deploy/images/x86-uefi/cip-core-image-xfce-cip-core-trixie-x86-uefi-thinkpad-pilot-cip37-broad-gpu-broad-wifi"
+      prefix="build/tmp/deploy/images/x86-uefi/cip-core-image-xfce-cip-core-trixie-x86-uefi-thinkpad-pilot-cip38-broad-gpu-broad-wifi"
       cp "${prefix}.dpkg_status" thinkpad-pilot-inventory/dpkg_status
       cp "${prefix}.wic.manifest" thinkpad-pilot-inventory/manifest
   artifacts:

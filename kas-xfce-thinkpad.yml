@@ -6,7 +6,7 @@ header:
     - kas/board/x86-uefi.yml
     - kas-xfce-broad-gpu.yml
     - kas-xfce-broad-wifi.yml
-    - kas-xfce-cip37.yml
+    - kas-xfce-cip38.yml
 
 local_conf_header:
   root_password: |

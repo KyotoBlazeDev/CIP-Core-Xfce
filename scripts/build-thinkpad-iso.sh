@@ -47,7 +47,7 @@ install -m 0644 "${kernels[0]}" "$work/iso/live/vmlinuz"
 install -m 0644 "$work/root/boot/initrd.img-$release" "$work/iso/live/initrd.img"
 
 # The WIC's fstab contains disk-specific UUIDs. Calamares writes a fresh
-# fstab for the destination. CIP37 enables the gzip SquashFS decoder.
+# fstab for the destination. CIP38 enables the gzip SquashFS decoder.
 mksquashfs "$work/root" "$work/iso/live/filesystem.squashfs" -noappend -comp gzip \
     -processors "${ISO_SQUASHFS_JOBS:-4}" -e etc/fstab
 

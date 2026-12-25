@@ -1,6 +1,6 @@
 # Lenovo ThinkPad pilot
 
-Build the Trixie CIP37 image for x86-64 UEFI ThinkPads with Intel or AMD
+Build the Trixie CIP38 image for x86-64 UEFI ThinkPads with Intel or AMD
 processors from the repository root.
 
 ```sh
@@ -10,7 +10,7 @@ processors from the repository root.
 Use this raw pilot WIC from `build/tmp/deploy/images/x86-uefi/`.
 
 ```text
-cip-core-image-xfce-cip-core-trixie-x86-uefi-thinkpad-pilot-cip37-broad-gpu-broad-wifi.wic
+cip-core-image-xfce-cip-core-trixie-x86-uefi-thinkpad-pilot-cip38-broad-gpu-broad-wifi.wic
 ```
 
 Keep the matching WIC manifest, bmap, SPDX and CycloneDX files, and record
@@ -44,7 +44,7 @@ mtools, and the amd64 EFI GRUB modules.
 ```sh
 ./kas-container --isar-privileged build kas-xfce-thinkpad-iso.yml
 deploy=build/tmp/deploy/images/x86-uefi
-pilot=cip-core-image-xfce-cip-core-trixie-x86-uefi-thinkpad-pilot-cip37-broad-gpu-broad-wifi
+pilot=cip-core-image-xfce-cip-core-trixie-x86-uefi-thinkpad-pilot-cip38-broad-gpu-broad-wifi
 sudo scripts/build-thinkpad-iso.sh \
   "$deploy/$pilot-calamares-live.wic" \
   "$deploy/cip-core-xfce-thinkpad-pilot-amd64.iso"
@@ -77,7 +77,7 @@ optional GPU or Wi-Fi configurations and workstation or dock combinations.
 | Legacy BIOS and 32-bit models | Use a separate boot and architecture profile. The pilot requires 64-bit UEFI. |
 | ARM64 models | Evaluate a separate board-specific image, firmware and kernel. The x86-64 WIC cannot boot on these units. See [Lenovo's Snapdragon ThinkPad T14s Gen 6 specifications](https://psref.lenovo.com/product/ThinkPad/ThinkPad_T14s_Gen_6_Snapdragon). |
 
-The CIP37 pilot includes Intel i915 and Xe, AMDGPU, and Intel iwlwifi.
+The CIP38 pilot includes Intel i915 and Xe, AMDGPU, and Intel iwlwifi.
 It also builds MediaTek MT7925 PCIe and USB, Qualcomm ath12k, and Realtek
 RTL8922AE Wi-Fi modules. The image includes Debian's matching vendor firmware
 packages. The kernel's normal device matching selects the graphics driver.
@@ -105,7 +105,7 @@ available for the previous artifact name and inherits the same profile.
 
   ```sh
   deploy=build/tmp/deploy/images/x86-uefi
-  pilot=cip-core-image-xfce-cip-core-trixie-x86-uefi-thinkpad-pilot-cip37-broad-gpu-broad-wifi
+  pilot=cip-core-image-xfce-cip-core-trixie-x86-uefi-thinkpad-pilot-cip38-broad-gpu-broad-wifi
   manifest="$deploy/$pilot.wic.manifest"
   # For the Calamares ISO, use "$deploy/$pilot-calamares-live.wic.manifest".
   python3 scripts/check-wic-sources.py \
