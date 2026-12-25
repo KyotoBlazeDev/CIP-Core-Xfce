@@ -9,57 +9,53 @@
 #
 # SPDX-License-Identifier: MIT
 
-while [ $# -gt 0 ]; do
-    case $1 in
-        -d|--delete)
-            DELETE_MARKER=true
-            shift
-            ;;
-        -*)
-            echo "Unkown option '$1'"
-            usage
-            exit 1
-            ;;
-    esac
-done
-
+delete_marker=false
+case "$#" in
+    0) ;;
+    1)
+        case "$1" in
+            -d|--delete) delete_marker=true ;;
+            *) echo "Usage: $0 [--delete]" >&2; exit 2 ;;
+        esac
+        ;;
+    *) echo "Usage: $0 [--delete]" >&2; exit 2 ;;
+esac
 
 marker="$(basename "${FACTORY_RESET_MARKER}")"
 marker_storage_device="${FACTORY_RESET_MARKER_STORAGE_DEVICE}"
-storage_mnt="$(findmnt  --first-only --output TARGET --noheadings "${marker_storage_device}")"
-tmp_mount=$(mktemp -d)
-# check for marker
-if [ -z "${storage_mnt}" ]; then
+storage_mnt="$(findmnt --first-only --output TARGET --noheadings "$marker_storage_device")"
+tmp_mount=
+if [ -z "$storage_mnt" ]; then
     time_elapsed=0
-    while true; do
-        sleep 1
-        if [ -n "$(blkid --output value --match-tag TYPE "${marker_storage_device}")" ]; then
-            break
-        fi
-        time_elapsed="$((time_elapsed+1))"
-        if [ "${time_elapsed}" -ge 30 ]; then
-            break
-        fi
-    done
-    if ! mount -t "$(blkid --output value --match-tag TYPE "${marker_storage_device}")" \
-        "${marker_storage_device}" \
-        "${tmp_mount}"; then
-        if "$(type panic 2>/dev/null | grep -q  "is a function")"; then
-            panic "Can't mount ${marker_storage_device}!"
-        else
+    while ! fs_type=$(blkid --output value --match-tag TYPE "$marker_storage_device") ||
+          [ -z "$fs_type" ]; do
+        if [ "$time_elapsed" -ge 30 ]; then
+            echo "Cannot determine filesystem type for $marker_storage_device" >&2
             exit 1
         fi
+        sleep 1
+        time_elapsed=$((time_elapsed + 1))
+    done
+    tmp_mount=$(mktemp -d) || exit 1
+    if ! mount -t "$fs_type" "$marker_storage_device" "$tmp_mount"; then
+        rmdir "$tmp_mount"
+        exit 1
     fi
     storage_mnt="$tmp_mount"
 fi
-if [ -e "${storage_mnt}/${marker}" ]; then
-    echo "factory-reset was triggered"
-    # delete marker
-    if [ "$DELETE_MARKER" = "true" ]; then
-        rm "${storage_mnt}/${marker}"
+
+marker_present=false
+status=0
+if [ -e "$storage_mnt/$marker" ]; then
+    marker_present=true
+    if [ "$delete_marker" = true ]; then
+        rm -- "$storage_mnt/$marker" || status=1
     fi
 fi
-if mountpoint -q "$tmp_mount"; then
-    umount "$tmp_mount"
+if [ -n "$tmp_mount" ]; then
+    umount "$tmp_mount" && rmdir "$tmp_mount" || status=1
 fi
-rmdir "$tmp_mount"
+[ "$status" -eq 0 ] || exit "$status"
+if [ "$marker_present" = true ]; then
+    echo "factory-reset was triggered"
+fi

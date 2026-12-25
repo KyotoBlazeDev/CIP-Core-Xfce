@@ -11,6 +11,11 @@
 
 inherit image
 
-IMAGE_INSTALL:append:factory-reset = "factory-reset-helper"
+IMAGE_INSTALL:append:factory-reset = " factory-reset-helper"
+
+python do_rootfs_install:prepend:factory-reset() {
+    if not d.getVar("IMAGE_INITRD"):
+        bb.fatal("Factory reset requires an image initramfs that includes initramfs-factory-reset-hook.")
+}
 
 ISAR_RELEASE_CMD = "git -C ${LAYERDIR_cip-core} describe --tags --dirty --always --match 'v[0-9].[0-9]*'"
